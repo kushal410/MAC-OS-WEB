@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KUSHAL ViP MAC</title>
+  <meta name="description" content="Kushal Niraula — a macOS-style portfolio running in your browser, from Kathmandu, Nepal." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>K</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Boot -->
+  <div id="boot" class="screen">
+    <div class="boot-logo">K</div>
+    <div class="boot-bar"><span></span></div>
+  </div>
+
+  <!-- Lock -->
+  <div id="lock" class="screen hidden">
+    <div class="lock-time">
+      <div id="lock-date"></div>
+      <div id="lock-clock"></div>
+    </div>
+    <div class="lock-user">
+      <div class="avatar big" id="lock-avatar"></div>
+      <div class="lock-name" id="lock-name"></div>
+      <button id="unlock-btn" class="unlock-btn">Click or press Enter to unlock ↵</button>
+      <div class="lock-hint">📍 <span id="lock-loc"></span></div>
+    </div>
+  </div>
+
+  <!-- Desktop -->
+  <div id="desktop" class="hidden">
+    <header id="menubar">
+      <div class="mb-left">
+        <button class="mb-item mb-logo" data-menu="logo">K</button>
+        <button class="mb-item mb-app" id="mb-app-name">Finder</button>
+        <button class="mb-item" data-menu="file">File</button>
+        <button class="mb-item" data-menu="edit">Edit</button>
+        <button class="mb-item" data-menu="view">View</button>
+        <button class="mb-item" data-menu="window">Window</button>
+        <button class="mb-item" data-menu="help">Help</button>
+      </div>
+      <div class="mb-right">
+        <span class="mb-item" id="mb-weather" title="Kathmandu weather">⛅ --°</span>
+        <span class="mb-item" title="Battery">🔋 <span id="mb-battery">100%</span></span>
+        <span class="mb-item" title="Wi‑Fi">📶</span>
+        <button class="mb-item" id="mb-spotlight" title="Spotlight (⌘K)">🔍</button>
+        <button class="mb-item" id="mb-cc" title="Control Centre">⚙︎</button>
+        <span class="mb-item" id="mb-clock"></span>
+      </div>
+    </header>
+    <div id="menu-dropdown" class="dropdown hidden"></div>
+
+    <main id="workspace">
+      <div id="desktop-icons"></div>
+      <div id="widgets">
+        <div class="widget" id="w-clock">
+          <div class="w-label">Kathmandu</div>
+          <div class="w-big" id="w-clock-time"></div>
+          <div class="w-sub" id="w-clock-date"></div>
+        </div>
+        <div class="widget" id="w-weather">
+          <div class="w-label">Weather · Kathmandu</div>
+          <div class="w-big" id="w-weather-temp">--°</div>
+          <div class="w-sub" id="w-weather-desc">Loading…</div>
+        </div>
+      </div>
+      <div id="windows"></div>
+    </main>
+
+    <nav id="dock"><div class="dock-inner" id="dock-inner"></div></nav>
+
+    <div id="spotlight" class="hidden">
+      <div class="spot-box">
+        <input id="spot-input" placeholder="Spotlight Search" autocomplete="off" />
+        <div id="spot-results"></div>
+      </div>
+    </div>
+
+    <div id="control-center" class="hidden">
+      <div class="cc-grid">
+        <button class="cc-tile" id="cc-dark">🌙<span>Dark Mode</span></button>
+        <button class="cc-tile" id="cc-wall">🖼️<span>Next Wallpaper</span></button>
+        <button class="cc-tile" id="cc-lock">🔒<span>Lock Screen</span></button>
+        <button class="cc-tile" id="cc-full">⛶<span>Full Screen</span></button>
+      </div>
+      <label class="cc-slider">☀️ <input type="range" id="cc-bright" min="40" max="100" value="100" /></label>
+    </div>
+
+    <div id="context-menu" class="dropdown hidden"></div>
+    <div id="notifications"></div>
+  </div>
+
+  <div id="brightness"></div>
+
+  <script src="config.js"></script>
+  <script src="apps.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

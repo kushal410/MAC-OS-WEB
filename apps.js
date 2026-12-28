@@ -1,0 +1,358 @@
+// App registry: each app renders into a window body.
+const C = window.CONFIG;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const initials = () => C.fullName.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const avatarHTML = () => (C.avatar ? `<img src="${esc(C.avatar)}" alt="${esc(C.fullName)}">` : initials());
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("kvm:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("kvm:" + k, JSON.stringify(v)); } catch {} },
+};
+
+const WEATHER_CODES = {
+  0: ["☀️", "Clear sky"], 1: ["🌤️", "Mostly clear"], 2: ["⛅", "Partly cloudy"], 3: ["☁️", "Overcast"],
+  45: ["🌫️", "Fog"], 48: ["🌫️", "Rime fog"], 51: ["🌦️", "Light drizzle"], 53: ["🌦️", "Drizzle"], 55: ["🌧️", "Heavy drizzle"],
+  61: ["🌧️", "Light rain"], 63: ["🌧️", "Rain"], 65: ["🌧️", "Heavy rain"], 71: ["🌨️", "Light snow"], 73: ["🌨️", "Snow"], 75: ["❄️", "Heavy snow"],
+  80: ["🌦️", "Showers"], 81: ["🌧️", "Showers"], 82: ["⛈️", "Violent showers"], 95: ["⛈️", "Thunderstorm"], 96: ["⛈️", "Thunderstorm"], 99: ["⛈️", "Thunderstorm"],
+};
+let weatherCache = null;
+async function getWeather() {
+  if (weatherCache) return weatherCache;
+  const { lat, lon } = C.coords;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(C.timezone)}`;
+  weatherCache = fetch(url).then((r) => r.json()).catch(() => null);
+  return weatherCache;
+}
+
+// ---------- Section renderers shared by Finder / standalone apps ----------
+const Sections = {
+  about: () => `
+    <div class="about-hero">
+      <div class="avatar">${avatarHTML()}</div>
+      <div>
+        <h1>${esc(C.fullName)}</h1>
+        <div class="muted">${esc(C.role)} · 📍 ${esc(C.location)}</div>
+        <div style="margin-top:6px">${esc(C.tagline)}</div>
+      </div>
+    </div>
+    ${C.about.map((p) => `<p style="margin-bottom:10px;line-height:1.6">${esc(p)}</p>`).join("")}
+    <h2>Skills</h2>
+    <div>${C.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>
+    <h2>Find me</h2>
+    <div>${C.socials.map((s) => `<a class="chip" href="${esc(s.url)}" target="_blank" rel="noopener">${s.icon} ${esc(s.label)}</a>`).join("")}</div>`,
+
+  projects: () => `
+    <h1>Projects</h1><p class="muted" style="margin-bottom:16px">Things I've built and tested.</p>
+    <div class="grid">${C.projects.map((p) => `
+      <div class="card">
+        <div style="font-size:32px">${p.emoji}</div>
+        <h3 style="margin:8px 0 4px">${esc(p.name)}</h3>
+        <p class="muted" style="font-size:13px;line-height:1.5;margin-bottom:10px">${esc(p.desc)}</p>
+        <div>${p.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+        ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}
+      </div>`).join("")}
+    </div>`,
+
+  resume: () => `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div><h1>${esc(C.fullName)}</h1><div class="muted">${esc(C.role)} · ${esc(C.location)} · ${esc(C.email)}</div></div>
+      ${C.resumeUrl ? `<a class="btn" href="${esc(C.resumeUrl)}" target="_blank" rel="noopener">⬇ Download PDF</a>` : ""}
+    </div>
+    <h2>Experience</h2>
+    ${C.experience.map((e) => `<div class="timeline-item"><b>${esc(e.title)}</b> · ${esc(e.org)}<div class="muted" style="font-size:12px">${esc(e.period)}</div><div style="margin-top:4px">${esc(e.detail)}</div></div>`).join("")}
+    <h2>Education</h2>
+    ${C.education.map((e) => `<div class="timeline-item"><b>${esc(e.title)}</b><div>${esc(e.org)}</div><div class="muted" style="font-size:12px">${esc(e.period)}</div></div>`).join("")}
+    <h2>Skills</h2>
+    <div>${C.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>`,
+};
+
+// ---------- Apps ----------
+const APPS = {
+  finder: {
+    name: "Finder", icon: "🗂️", bg: "linear-gradient(180deg,#6ec6ff,#1e7cf0)", w: 820, h: 520,
+    render(body) {
+      const items = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume"]];
+      body.innerHTML = `<div class="split"><div class="sidebar"><h6>Favourites</h6>
+        ${items.map(([k, i, l]) => `<button class="side-item" data-k="${k}">${i} ${l}</button>`).join("")}
+        <h6>Locations</h6><button class="side-item" data-open="safari">🌐 Internet</button><button class="side-item" data-open="trash">🗑️ Trash</button>
+        </div><div class="content"></div></div>`;
+      const content = body.querySelector(".content");
+      const show = (k) => {
+        body.querySelectorAll("[data-k]").forEach((b) => b.classList.toggle("active", b.dataset.k === k));
+        content.innerHTML = Sections[k]();
+      };
+      body.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => show(b.dataset.k)));
+      body.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => OS.open(b.dataset.open)));
+      show("about");
+    },
+  },
+
+  about: { name: "About Me", icon: "👤", bg: "linear-gradient(135deg,#dc143c,#003893)", w: 640, h: 560,
+    render(body) { body.innerHTML = `<div class="content">${Sections.about()}</div>`; } },
+
+  projects: { name: "Projects", icon: "📁", bg: "linear-gradient(180deg,#7fd1ff,#3b9cf5)", w: 760, h: 540,
+    render(body) { body.innerHTML = `<div class="content">${Sections.projects()}</div>`; } },
+
+  resume: { name: "Resume", icon: "📄", bg: "linear-gradient(180deg,#fff,#dfe3ea)", w: 680, h: 600,
+    render(body) { body.innerHTML = `<div class="content">${Sections.resume()}</div>`; } },
+
+  terminal: {
+    name: "Terminal", icon: "⌨️", bg: "linear-gradient(180deg,#3a3a3c,#111)", w: 660, h: 420,
+    render(body) {
+      body.innerHTML = `<div class="terminal"><div class="out"></div><div class="input-row"><span><span class="prompt">kushal@vip-mac</span>:<span class="path">~</span>$</span><input spellcheck="false" autocomplete="off"></div></div>`;
+      const out = body.querySelector(".out"), input = body.querySelector("input"), term = body.querySelector(".terminal");
+      const history = []; let hi = 0;
+      const print = (t, cls = "") => { const d = document.createElement("div"); d.className = "line " + cls; d.textContent = t; out.appendChild(d); };
+      const cmds = {
+        help: () => "Commands: about, skills, projects, experience, contact, socials, whoami, date, weather, open <app>, neofetch, echo, clear, exit",
+        about: () => C.about.join("\n"),
+        whoami: () => `${C.fullName} — ${C.role}`,
+        skills: () => C.skills.map((s) => "• " + s).join("\n"),
+        projects: () => C.projects.map((p) => `• ${p.name} — ${p.desc}`).join("\n"),
+        experience: () => C.experience.map((e) => `• ${e.title} @ ${e.org} (${e.period})`).join("\n"),
+        contact: () => `Email: ${C.email}${C.phone ? "\nPhone: " + C.phone : ""}`,
+        socials: () => C.socials.map((s) => `${s.label}: ${s.url}`).join("\n"),
+        date: () => new Date().toLocaleString("en-US", { timeZone: C.timezone, dateStyle: "full", timeStyle: "long" }),
+        weather: async () => { const w = await getWeather(); if (!w) return "Weather unavailable."; const [ic, d] = WEATHER_CODES[w.current.weather_code] || ["🌡️", ""]; return `${C.location}: ${ic} ${Math.round(w.current.temperature_2m)}°C, ${d}`; },
+        neofetch: () => `        ██╗  ██╗    ${C.fullName.toLowerCase().replace(" ", "")}@vip-mac\n        ██║ ██╔╝    ---------------------\n        █████╔╝     OS: ${C.name} (Web)\n        ██╔═██╗     Host: Browser\n        ██║  ██╗    Location: ${C.location}\n        ╚═╝  ╚═╝    Timezone: ${C.timezone} (UTC+5:45)\n                    Shell: vipsh 1.0\n                    Role: ${C.role}`,
+        echo: (a) => a.join(" "),
+        open: (a) => { const id = Object.keys(APPS).find((k) => k === a[0] || APPS[k].name.toLowerCase() === a.join(" ").toLowerCase()); if (!id) return `open: no app named "${a.join(" ")}"`; OS.open(id); return `Opening ${APPS[id].name}…`; },
+        ls: () => "About.txt  Projects/  Resume.pdf  Notes/  Photos/",
+        sudo: () => "Nice try 😄 — permission denied.",
+        clear: () => { out.innerHTML = ""; return null; },
+        exit: () => { OS.close(body.closest(".window").dataset.id); return null; },
+      };
+      print(`Last login: ${new Date().toLocaleString("en-US", { timeZone: C.timezone })} — ${C.location}`);
+      print("Welcome to vipsh. Type 'help' to get started.");
+      input.addEventListener("keydown", async (e) => {
+        if (e.key === "ArrowUp") { if (hi > 0) input.value = history[--hi]; e.preventDefault(); return; }
+        if (e.key === "ArrowDown") { input.value = hi < history.length - 1 ? history[++hi] : (hi = history.length, ""); return; }
+        if (e.key !== "Enter") return;
+        const raw = input.value.trim(); input.value = "";
+        print(`kushal@vip-mac:~$ ${raw}`, "prompt");
+        if (!raw) return;
+        history.push(raw); hi = history.length;
+        const [c, ...args] = raw.split(/\s+/);
+        const fn = cmds[c.toLowerCase()];
+        const res = fn ? await fn(args) : `vipsh: command not found: ${c}`;
+        if (res != null) print(res);
+        term.parentElement.scrollTop = term.parentElement.scrollHeight;
+      });
+      term.addEventListener("click", () => input.focus());
+      setTimeout(() => input.focus(), 50);
+    },
+  },
+
+  notes: {
+    name: "Notes", icon: "📝", bg: "linear-gradient(180deg,#fff7c2,#ffd84d)", w: 720, h: 480,
+    render(body) {
+      let notes = store.get("notes", C.notes.map((n) => ({ ...n })));
+      let cur = 0;
+      body.innerHTML = `<div class="split"><div class="sidebar notes-list"></div><div class="notes-editor"><div class="note-toolbar"><button class="btn ghost" data-a="new">＋ New</button><button class="btn ghost" data-a="del">🗑</button></div><textarea placeholder="Start typing…"></textarea></div></div>`;
+      const list = body.querySelector(".notes-list"), ta = body.querySelector("textarea");
+      const draw = () => {
+        list.innerHTML = notes.map((n, i) => `<button class="side-item ${i === cur ? "active" : ""}" data-i="${i}"><b>${esc(n.title || "New Note")}</b><small>${esc(n.body.split("\n").slice(1).join(" ").trim() || "No additional text")}</small></button>`).join("");
+        list.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { cur = +b.dataset.i; load(); }));
+      };
+      const load = () => { ta.value = notes[cur] ? notes[cur].body : ""; draw(); };
+      ta.oninput = () => { if (!notes[cur]) return; notes[cur].body = ta.value; notes[cur].title = ta.value.split("\n")[0].slice(0, 40); store.set("notes", notes); draw(); };
+      body.querySelector('[data-a="new"]').onclick = () => { notes.unshift({ title: "New Note", body: "" }); cur = 0; store.set("notes", notes); load(); ta.focus(); };
+      body.querySelector('[data-a="del"]').onclick = () => { notes.splice(cur, 1); if (!notes.length) notes.push({ title: "New Note", body: "" }); cur = 0; store.set("notes", notes); load(); };
+      load();
+    },
+  },
+
+  safari: {
+    name: "Browser", icon: "🧭", bg: "linear-gradient(180deg,#e9f6ff,#5ab0ff)", w: 900, h: 600,
+    render(body) {
+      const favs = [
+        ["Wikipedia", "📚", "https://en.m.wikipedia.org/wiki/Kathmandu"],
+        ["OpenStreetMap", "🗺️", "https://www.openstreetmap.org/export/embed.html?bbox=85.28%2C27.68%2C85.37%2C27.75&layer=mapnik"],
+        ["Bing", "🔎", "https://www.bing.com"],
+        ...C.socials.map((s) => [s.label, s.icon, s.url]),
+      ];
+      body.innerHTML = `<div class="safari"><div class="safari-bar"><button class="btn ghost" data-a="home">⌂</button><input placeholder="Search or enter website name"></div>
+        <div class="safari-home"><h1>Favourites</h1><p class="muted">Some sites block being shown inside a frame — those open in a new tab.</p>
+        <div class="fav-grid">${favs.map(([n, i, u]) => `<button class="fav" data-u="${esc(u)}"><div class="app-icon" style="background:var(--card)">${i}</div>${esc(n)}</button>`).join("")}</div></div>
+        <iframe class="hidden" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>`;
+      const input = body.querySelector("input"), frame = body.querySelector("iframe"), home = body.querySelector(".safari-home");
+      const embeddable = /wikipedia\.org|openstreetmap\.org|bing\.com/;
+      const go = (u) => {
+        if (!/^https?:\/\//.test(u)) u = u.includes(".") && !u.includes(" ") ? "https://" + u : "https://www.bing.com/search?q=" + encodeURIComponent(u);
+        input.value = u;
+        if (!embeddable.test(u)) { window.open(u, "_blank", "noopener"); return; }
+        home.classList.add("hidden"); frame.classList.remove("hidden"); frame.src = u;
+      };
+      body.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => go(b.dataset.u)));
+      input.onkeydown = (e) => e.key === "Enter" && input.value.trim() && go(input.value.trim());
+      body.querySelector('[data-a="home"]').onclick = () => { frame.classList.add("hidden"); frame.src = "about:blank"; home.classList.remove("hidden"); input.value = ""; };
+    },
+  },
+
+  photos: {
+    name: "Photos", icon: "🌸", bg: "conic-gradient(from 0deg,#ff5f57,#febc2e,#28c840,#0a84ff,#bf5af2,#ff5f57)", w: 760, h: 520,
+    render(body) {
+      const placeholders = ["🏔️", "🛕", "🥟", "🌄", "🪁", "🙏", "🌺", "🏞️", "🐐"].map((e, i) => ({ e, g: `linear-gradient(${i * 40}deg, hsl(${i * 37},70%,60%), hsl(${i * 37 + 60},70%,45%))` }));
+      const items = C.photos.length ? C.photos.map((u) => ({ u })) : placeholders;
+      body.innerHTML = `<div class="photos-grid">${items.map((p, i) => `<div data-i="${i}" style="background:${p.u ? `url('${esc(p.u)}') center/cover` : p.g}">${p.u ? "" : p.e}</div>`).join("")}</div>`;
+      body.querySelectorAll("[data-i]").forEach((d) => (d.onclick = () => {
+        const p = items[d.dataset.i];
+        const lb = document.createElement("div"); lb.className = "lightbox";
+        lb.innerHTML = `<div style="background:${p.u ? `url('${esc(p.u)}') center/contain no-repeat` : p.g}">${p.u ? "" : p.e}</div>`;
+        lb.onclick = () => lb.remove(); body.appendChild(lb);
+      }));
+    },
+  },
+
+  music: {
+    name: "Music", icon: "🎵", bg: "linear-gradient(180deg,#ff6b81,#fa233b)", w: 380, h: 560,
+    render(body) {
+      const tracks = C.music; let i = 0; const audio = new Audio();
+      body.innerHTML = `<div class="music"><div class="album">🎧</div><div style="text-align:center"><b class="t"></b><div class="muted a"></div></div>
+        <progress value="0" max="1"></progress>
+        <div class="controls"><button data-a="prev">⏮</button><button data-a="play">▶️</button><button data-a="next">⏭</button></div>
+        <div class="track-list">${tracks.map((t, n) => `<div class="track" data-n="${n}"><span>${esc(t.title)}</span><span class="muted">${esc(t.artist)}</span></div>`).join("")}</div></div>`;
+      const $ = (s) => body.querySelector(s), album = $(".album"), playBtn = $('[data-a="play"]');
+      const load = (n) => {
+        i = (n + tracks.length) % tracks.length; const t = tracks[i];
+        $(".t").textContent = t.title; $(".a").textContent = t.artist;
+        body.querySelectorAll(".track").forEach((el) => el.classList.toggle("active", +el.dataset.n === i));
+        audio.src = t.src || "";
+      };
+      const play = () => {
+        if (!tracks[i].src) { OS.notify("Music", "Add MP3 links in config.js → music to play tracks.", "🎵"); return; }
+        audio.play(); playBtn.textContent = "⏸"; album.classList.add("spin");
+      };
+      const pause = () => { audio.pause(); playBtn.textContent = "▶️"; album.classList.remove("spin"); };
+      playBtn.onclick = () => (audio.paused ? play() : pause());
+      $('[data-a="next"]').onclick = () => { load(i + 1); if (!audio.paused || album.classList.contains("spin")) play(); };
+      $('[data-a="prev"]').onclick = () => { load(i - 1); if (album.classList.contains("spin")) play(); };
+      body.querySelectorAll(".track").forEach((el) => (el.onclick = () => { load(+el.dataset.n); play(); }));
+      audio.ontimeupdate = () => ($("progress").value = audio.duration ? audio.currentTime / audio.duration : 0);
+      audio.onended = () => { load(i + 1); play(); };
+      load(0);
+      return () => audio.pause();
+    },
+  },
+
+  calculator: {
+    name: "Calculator", icon: "🧮", bg: "linear-gradient(180deg,#5a5a5e,#2c2c2e)", w: 300, h: 470, fixed: true,
+    render(body) {
+      const keys = [["AC", "fn"], ["±", "fn"], ["%", "fn"], ["÷", "op"], ["7"], ["8"], ["9"], ["×", "op"], ["4"], ["5"], ["6"], ["−", "op"], ["1"], ["2"], ["3"], ["+", "op"], ["0", "zero"], ["."], ["=", "op"]];
+      body.innerHTML = `<div class="calc"><div class="calc-display">0</div><div class="calc-keys">${keys.map(([k, c = ""]) => `<button class="${c}">${k}</button>`).join("")}</div></div>`;
+      const disp = body.querySelector(".calc-display");
+      let cur = "0", prev = null, op = null, fresh = false;
+      const calc = (a, b, o) => ({ "+": a + b, "−": a - b, "×": a * b, "÷": b === 0 ? NaN : a / b }[o]);
+      const fmt = (n) => (isNaN(n) ? "Error" : String(+n.toPrecision(10)));
+      body.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+        const k = b.textContent;
+        if (/[0-9]/.test(k)) { cur = fresh || cur === "0" ? k : cur + k; fresh = false; }
+        else if (k === ".") { if (fresh) { cur = "0"; fresh = false; } if (!cur.includes(".")) cur += "."; }
+        else if (k === "AC") { cur = "0"; prev = op = null; }
+        else if (k === "±") cur = fmt(-cur);
+        else if (k === "%") cur = fmt(cur / 100);
+        else if (k === "=") { if (op) { cur = fmt(calc(+prev, +cur, op)); op = null; fresh = true; } }
+        else { if (op && !fresh) cur = fmt(calc(+prev, +cur, op)); prev = cur; op = k; fresh = true; }
+        disp.textContent = cur;
+      }));
+    },
+  },
+
+  weather: {
+    name: "Weather", icon: "⛅", bg: "linear-gradient(180deg,#4aa3ff,#1d6fe0)", w: 520, h: 480,
+    async render(body) {
+      body.innerHTML = `<div class="weather"><h2>${esc(C.location)}</h2><p>Loading…</p></div>`;
+      const w = await getWeather();
+      if (!w) { body.querySelector("p").textContent = "Couldn't load weather right now."; return; }
+      const [ic, desc] = WEATHER_CODES[w.current.weather_code] || ["🌡️", ""];
+      const days = w.daily.time.map((t, n) => {
+        const d = new Date(t + "T00:00").toLocaleDateString("en-US", { weekday: "short" });
+        const [di] = WEATHER_CODES[w.daily.weather_code[n]] || ["🌡️"];
+        return `<div><div>${n ? d : "Today"}</div><div style="font-size:24px;margin:4px 0">${di}</div><b>${Math.round(w.daily.temperature_2m_max[n])}°</b> <span style="opacity:.75">${Math.round(w.daily.temperature_2m_min[n])}°</span></div>`;
+      }).join("");
+      body.innerHTML = `<div class="weather"><div style="font-size:22px">📍 ${esc(C.location)}</div><div class="temp">${Math.round(w.current.temperature_2m)}°</div>
+        <div style="font-size:18px">${ic} ${desc}</div><div style="opacity:.85;margin-top:4px">💧 ${w.current.relative_humidity_2m}% · 💨 ${Math.round(w.current.wind_speed_10m)} km/h</div>
+        <div class="forecast">${days}</div></div>`;
+    },
+  },
+
+  mail: {
+    name: "Contact", icon: "✉️", bg: "linear-gradient(180deg,#6cc4ff,#1a7cf5)", w: 560, h: 540,
+    render(body) {
+      body.innerHTML = `<div class="content"><h1>Get in touch</h1><p class="muted">Say namaste 👋 — this opens your email app with the message ready.</p>
+        <form class="form"><label>Your name</label><input name="n" required><label>Subject</label><input name="s" required>
+        <label>Message</label><textarea name="m" required></textarea><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Send ✈️</button>
+        ${C.socials.map((s) => `<a class="btn ghost" href="${esc(s.url)}" target="_blank" rel="noopener">${s.icon}</a>`).join("")}</div></form>
+        <p class="muted" style="margin-top:16px">📧 ${esc(C.email)}${C.phone ? " · 📞 " + esc(C.phone) : ""}</p></div>`;
+      body.querySelector("form").onsubmit = (e) => {
+        e.preventDefault(); const f = e.target;
+        location.href = `mailto:${C.email}?subject=${encodeURIComponent(f.s.value)}&body=${encodeURIComponent(f.m.value + "\n\n— " + f.n.value)}`;
+      };
+    },
+  },
+
+  snake: {
+    name: "Snake", icon: "🐍", bg: "linear-gradient(180deg,#3ddc84,#0f8a46)", w: 440, h: 520, fixed: true,
+    render(body) {
+      body.innerHTML = `<div class="game"><div>Score: <b class="sc">0</b> · Best: <b class="best">${store.get("snake", 0)}</b></div><canvas width="360" height="360" tabindex="0"></canvas><div class="msg">Click the board, then use arrow keys / WASD</div></div>`;
+      const cv = body.querySelector("canvas"), ctx = cv.getContext("2d"), N = 18, S = 20;
+      let snake, dir, nextDir, food, score, timer;
+      const reset = () => { snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }]; dir = nextDir = { x: 1, y: 0 }; score = 0; placeFood(); body.querySelector(".sc").textContent = 0; };
+      const placeFood = () => { do food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; while (snake.some((s) => s.x === food.x && s.y === food.y)); };
+      const draw = () => {
+        ctx.fillStyle = "#12241a"; ctx.fillRect(0, 0, 360, 360);
+        ctx.font = "16px serif"; ctx.fillText("🥟", food.x * S + 1, food.y * S + 16);
+        snake.forEach((s, n) => { ctx.fillStyle = n ? "#3ddc84" : "#b6f5c6"; ctx.fillRect(s.x * S + 1, s.y * S + 1, S - 2, S - 2); });
+      };
+      const tick = () => {
+        dir = nextDir; const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || snake.some((s) => s.x === h.x && s.y === h.y)) {
+          clearInterval(timer); timer = null;
+          if (score > store.get("snake", 0)) { store.set("snake", score); body.querySelector(".best").textContent = score; }
+          body.querySelector(".msg").textContent = `Game over! Score ${score}. Press Space to restart.`; return;
+        }
+        snake.unshift(h);
+        if (h.x === food.x && h.y === food.y) { score++; body.querySelector(".sc").textContent = score; placeFood(); } else snake.pop();
+        draw();
+      };
+      const start = () => { reset(); clearInterval(timer); timer = setInterval(tick, 110); body.querySelector(".msg").textContent = "Eat the momos 🥟"; };
+      const map = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
+      cv.addEventListener("keydown", (e) => {
+        if (e.key === " ") { start(); e.preventDefault(); return; }
+        const m = map[e.key]; if (!m) return; e.preventDefault();
+        if (!timer) start();
+        if (m[0] !== -dir.x || m[1] !== -dir.y) nextDir = { x: m[0], y: m[1] };
+      });
+      cv.addEventListener("click", () => cv.focus());
+      reset(); draw();
+      return () => clearInterval(timer);
+    },
+  },
+
+  settings: {
+    name: "System Settings", icon: "⚙️", bg: "linear-gradient(180deg,#a0a4ab,#5d6168)", w: 640, h: 500,
+    render(body) {
+      const draw = () => {
+        const wi = OS.wallpaper();
+        body.innerHTML = `<div class="content"><h1>System Settings</h1>
+          <h2>Appearance</h2>
+          <div class="setting-row"><span>🌙 Dark mode</span><div class="switch ${document.body.classList.contains("dark") ? "on" : ""}" data-a="dark"></div></div>
+          <h2>Wallpaper</h2>
+          <div class="wall-picker">${[0, 1, 2, 3].map((n) => `<button class="wall-${n} ${n === wi ? "active" : ""}" data-w="${n}" title="${["Himalayan Sunset", "Everest Day", "Kathmandu Night", "Nepal Crimson"][n]}"></button>`).join("")}</div>
+          <h2>About this Mac</h2>
+          <div class="card" style="display:flex;gap:16px;align-items:center"><div class="app-icon" style="width:64px;height:64px;background:#111;color:#fff;font-weight:800">K</div>
+          <div><b>${esc(C.name)}</b><div class="muted" style="font-size:12px">Web Edition · Version 1.0<br>Region: ${esc(C.location)} (NPT, UTC+5:45)<br>Owner: ${esc(C.fullName)}</div></div></div></div>`;
+        body.querySelector('[data-a="dark"]').onclick = () => { OS.toggleDark(); draw(); };
+        body.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { OS.setWallpaper(+b.dataset.w); draw(); }));
+      };
+      draw();
+    },
+  },
+
+  trash: {
+    name: "Trash", icon: "🗑️", bg: "linear-gradient(180deg,#e6e8ec,#b8bcc4)", w: 480, h: 320,
+    render(body) { body.innerHTML = `<div class="content" style="display:grid;place-items:center;height:100%;text-align:center"><div><div style="font-size:60px">🗑️</div><p class="muted">Trash is empty.<br>All the bugs were already fixed 🐞✅</p></div></div>`; },
+  },
+};
+
+const DOCK = ["finder", "about", "projects", "safari", "mail", "notes", "terminal", "photos", "music", "weather", "calculator", "snake", "settings", "|", "trash"];
+const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["snake", "🐍", "Snake"]];
