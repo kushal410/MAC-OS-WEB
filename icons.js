@@ -60,9 +60,16 @@ const ICONS = {
   calculator: svg("",
     sq("#2b2b2e") + `${[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => `<circle cx="${26 + c * 16}" cy="${30 + r * 15}" r="6" fill="${c === 3 ? "#ff9f0a" : r === 0 ? "#a5a5a5" : "#5a5a5e"}"/>`).join("")).join("")}`),
 
-  snake: svg(lg("snA", "#3fe08a", "#0f8a46"),
-    sq("url(#snA)") + `<path d="M26 70 L26 56 Q26 46 36 46 L60 46 Q72 46 72 36 L72 30" stroke="#d6ffe5" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-     <circle cx="72" cy="28" r="7" fill="#d6ffe5"/><circle cx="74" cy="26" r="1.6" fill="#0f5c31"/><circle cx="34" cy="74" r="5" fill="#ffb347"/>`),
+  snake: svg(lg("snA", "#24452f", "#0e1a12") + lg("snB", "#5df0a0", "#1fae5c"),
+    sq("url(#snA)") + `<g stroke="#ffffff" stroke-opacity=".05">${[24, 40, 56, 72].map((p) => `<line x1="${p}" y1="8" x2="${p}" y2="92"/><line x1="8" y1="${p}" x2="92" y2="${p}"/>`).join("")}</g>
+     <path d="M19 84 Q21 76 27 72" stroke="url(#snB)" stroke-width="6" fill="none" stroke-linecap="round"/>
+     <path d="M27 72 Q33 64 46 64 L60 64 Q76 64 76 50 Q76 36 60 36 L48 36" stroke="url(#snB)" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="M30 69 Q35 64 46 64 L60 64 Q76 64 76 50 Q76 36 60 36 L50 36" stroke="#14803f" stroke-width="5" stroke-dasharray="2.5 6" fill="none" stroke-linecap="round"/>
+     <path d="M27 36 L20 36 M20 36 L16 32 M20 36 L16 40" stroke="#ff3b30" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+     <ellipse cx="38" cy="36" rx="12" ry="9.5" fill="#5df0a0"/>
+     <circle cx="36" cy="31" r="3.2" fill="#fff"/><circle cx="36" cy="41" r="3.2" fill="#fff"/>
+     <circle cx="34.8" cy="31" r="1.6" fill="#0b2614"/><circle cx="34.8" cy="41" r="1.6" fill="#0b2614"/>
+     <circle cx="72" cy="78" r="6" fill="#ffd9a0"/><path d="M67 77 Q72 71 77 77" stroke="#e0a85c" stroke-width="1.4" fill="none"/>`),
 
   kite: svg(lg("kiA", "#7fd3ff", "#ffb36b"),
     sq("url(#kiA)") + `<path d="M66 70 Q58 80 46 78 Q36 76 30 86" stroke="#fff" stroke-width="1.5" fill="none" opacity=".85"/>

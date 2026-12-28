@@ -296,25 +296,62 @@ const APPS = {
       body.innerHTML = `<div class="game"><div>Score: <b class="sc">0</b> · Best: <b class="best">${store.get("snake", 0)}</b></div><canvas width="360" height="360" tabindex="0"></canvas><div class="msg">Click the board, then use arrow keys / WASD</div></div>`;
       const cv = body.querySelector("canvas"), ctx = cv.getContext("2d"), N = 18, S = 20;
       let snake, dir, nextDir, food, score, timer;
-      const reset = () => { snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }]; dir = nextDir = { x: 1, y: 0 }; score = 0; placeFood(); body.querySelector(".sc").textContent = 0; };
+      const reset = () => { snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }]; dir = nextDir = { x: 1, y: 0 }; score = 0; placeFood(); body.querySelector(".sc").textContent = 0; };
       const placeFood = () => { do food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; while (snake.some((s) => s.x === food.x && s.y === food.y)); };
+      let ticks = 0;
+      const cx = (s) => s.x * S + S / 2, cy = (s) => s.y * S + S / 2;
       const draw = () => {
-        ctx.fillStyle = "#12241a"; ctx.fillRect(0, 0, 360, 360);
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { ctx.fillStyle = (x + y) % 2 ? "#12241a" : "#152a1e"; ctx.fillRect(x * S, y * S, S, S); }
         ctx.font = "16px serif"; ctx.fillText("🥟", food.x * S + 1, food.y * S + 16);
-        snake.forEach((s, n) => { ctx.fillStyle = n ? "#3ddc84" : "#b6f5c6"; ctx.fillRect(s.x * S + 1, s.y * S + 1, S - 2, S - 2); });
+        // body: tapered, rounded segments from tail to neck, with alternating scale bands
+        ctx.lineCap = "round";
+        for (let i = snake.length - 1; i > 0; i--) {
+          const taper = Math.min(1, (snake.length - i) / 3);
+          ctx.lineWidth = 6 + (S - 10) * taper;
+          ctx.strokeStyle = i % 2 ? "#3ddc84" : "#2fbf6f";
+          const a = snake[i], b = snake[i - 1], dx = b.x - a.x, dy = b.y - a.y;
+          ctx.beginPath();
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+            // segment wraps through a wall: draw a stub out of each side
+            const sx = Math.abs(dx) > 1 ? -Math.sign(dx) : 0, sy = Math.abs(dy) > 1 ? -Math.sign(dy) : 0;
+            ctx.moveTo(cx(a), cy(a)); ctx.lineTo(cx(a) + sx * S, cy(a) + sy * S);
+            ctx.moveTo(cx(b), cy(b)); ctx.lineTo(cx(b) - sx * S, cy(b) - sy * S);
+          } else { ctx.moveTo(cx(a), cy(a)); ctx.lineTo(cx(b), cy(b)); }
+          ctx.stroke();
+          ctx.fillStyle = "#1c8f4b"; ctx.beginPath(); ctx.arc(cx(snake[i]), cy(snake[i]), 1.6 + 1.2 * taper, 0, Math.PI * 2); ctx.fill();
+        }
+        // head with eyes looking where it's going and a flickering forked tongue
+        const h = snake[0], hx = cx(h), hy = cy(h), fx = dir.x, fy = dir.y, px = -fy, py = fx;
+        if (ticks % 6 < 3) {
+          const tx = hx + fx * (S / 2 + 6), ty = hy + fy * (S / 2 + 6);
+          ctx.strokeStyle = "#ff3b30"; ctx.lineWidth = 1.6; ctx.beginPath();
+          ctx.moveTo(hx + fx * S / 2, hy + fy * S / 2); ctx.lineTo(tx, ty);
+          ctx.moveTo(tx, ty); ctx.lineTo(tx + fx * 3 + px * 3, ty + fy * 3 + py * 3);
+          ctx.moveTo(tx, ty); ctx.lineTo(tx + fx * 3 - px * 3, ty + fy * 3 - py * 3); ctx.stroke();
+        }
+        ctx.fillStyle = "#5df0a0"; ctx.beginPath(); ctx.ellipse(hx + fx * 1.5, hy + fy * 1.5, S / 2 + 1, S / 2 - 1, Math.atan2(fy, fx), 0, Math.PI * 2); ctx.fill();
+        [1, -1].forEach((side) => {
+          const ex = hx + fx * 3 + px * 4.5 * side, ey = hy + fy * 3 + py * 4.5 * side;
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex, ey, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#0b2614"; ctx.beginPath(); ctx.arc(ex + fx * 1.2, ey + fy * 1.2, 1.7, 0, Math.PI * 2); ctx.fill();
+        });
       };
       const tick = () => {
-        dir = nextDir; const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-        if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || snake.some((s) => s.x === h.x && s.y === h.y)) {
+        ticks++;
+        // walls wrap around; only biting your own body ends the game
+        dir = nextDir; const h = { x: (snake[0].x + dir.x + N) % N, y: (snake[0].y + dir.y + N) % N };
+        const eats = h.x === food.x && h.y === food.y;
+        const solid = eats ? snake : snake.slice(0, -1); // the tail moves away this tick unless we grow
+        if (solid.some((s) => s.x === h.x && s.y === h.y)) {
           clearInterval(timer); timer = null;
           if (score > store.get("snake", 0)) { store.set("snake", score); body.querySelector(".best").textContent = score; }
-          body.querySelector(".msg").textContent = `Game over! Score ${score}. Press Space to restart.`; return;
+          body.querySelector(".msg").textContent = `You bit yourself! 🐍 Score ${score}. Press Space to restart.`; return;
         }
         snake.unshift(h);
-        if (h.x === food.x && h.y === food.y) { score++; body.querySelector(".sc").textContent = score; placeFood(); } else snake.pop();
+        if (eats) { score++; body.querySelector(".sc").textContent = score; placeFood(); } else snake.pop();
         draw();
       };
-      const start = () => { reset(); clearInterval(timer); timer = setInterval(tick, 110); body.querySelector(".msg").textContent = "Eat the momos 🥟"; };
+      const start = () => { reset(); clearInterval(timer); timer = setInterval(tick, 110); body.querySelector(".msg").textContent = "Eat the momos 🥟 · walls wrap around"; };
       const map = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
       cv.addEventListener("keydown", (e) => {
         if (e.key === " ") { start(); e.preventDefault(); return; }
