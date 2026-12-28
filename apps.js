@@ -192,7 +192,7 @@ const APPS = {
     name: "Photos", icon: "🌸", bg: "conic-gradient(from 0deg,#ff5f57,#febc2e,#28c840,#0a84ff,#bf5af2,#ff5f57)", w: 760, h: 520,
     render(body) {
       const placeholders = ["🏔️", "🛕", "🥟", "🌄", "🪁", "🙏", "🌺", "🏞️", "🐐"].map((e, i) => ({ e, g: `linear-gradient(${i * 40}deg, hsl(${i * 37},70%,60%), hsl(${i * 37 + 60},70%,45%))` }));
-      const items = C.photos.length ? C.photos.map((u) => ({ u })) : placeholders;
+      const items = [...C.photos.map((u) => ({ u })), ...placeholders];
       body.innerHTML = `<div class="photos-grid">${items.map((p, i) => `<div data-i="${i}" style="background:${p.u ? `url('${esc(p.u)}') center/cover` : p.g}">${p.u ? "" : p.e}</div>`).join("")}</div>`;
       body.querySelectorAll("[data-i]").forEach((d) => (d.onclick = () => {
         const p = items[d.dataset.i];
@@ -353,6 +353,8 @@ const APPS = {
     render(body) { body.innerHTML = `<div class="content" style="display:grid;place-items:center;height:100%;text-align:center"><div><div style="font-size:60px">🗑️</div><p class="muted">Trash is empty.<br>All the bugs were already fixed 🐞✅</p></div></div>`; },
   },
 };
+
+for (const id in APPS) APPS[id].svg = ICONS[id];
 
 const DOCK = ["finder", "about", "projects", "safari", "mail", "notes", "terminal", "photos", "music", "weather", "calculator", "snake", "settings", "|", "trash"];
 const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["snake", "🐍", "Snake"]];

@@ -1,7 +1,7 @@
 // Window manager, dock, menu bar, spotlight, lock screen.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const iconHTML = (app, size) => `<div class="app-icon" style="background:${app.bg};${size ? `width:${size}px;height:${size}px;` : ""}">${app.icon}</div>`;
+const iconHTML = (app) => (app.svg ? `<div class="app-icon svg">${app.svg}</div>` : `<div class="app-icon" style="background:${app.bg}">${app.icon}</div>`);
 
 const OS = {
   wins: {},
@@ -132,7 +132,7 @@ const OS = {
       else this.open(b.dataset.id);
     }));
     // Magnification
-    const dock = $("#dock-inner"), base = 52, max = 84;
+    const dock = $("#dock-inner"), base = 56, max = 92;
     dock.addEventListener("mousemove", (e) => {
       if (window.innerWidth <= 760) return;
       $$(".dock-item", dock).forEach((it) => {
@@ -149,7 +149,7 @@ const OS = {
 
   // ---------- Desktop icons ----------
   buildDesktopIcons() {
-    $("#desktop-icons").innerHTML = DESKTOP_ICONS.map(([id, ic, label]) => `<button class="d-icon" data-id="${id}"><div class="ic">${ic}</div><span>${esc(label)}</span></button>`).join("");
+    $("#desktop-icons").innerHTML = DESKTOP_ICONS.map(([id, ic, label]) => `<button class="d-icon" data-id="${id}"><div class="ic">${ICONS[id] || ic}</div><span>${esc(label)}</span></button>`).join("");
     $$(".d-icon").forEach((b) => {
       b.onclick = (e) => { e.stopPropagation(); $$(".d-icon").forEach((x) => x.classList.remove("selected")); b.classList.add("selected"); if (window.innerWidth <= 760) this.open(b.dataset.id); };
       b.ondblclick = () => this.open(b.dataset.id);
@@ -282,7 +282,7 @@ function init() {
   loadWeather();
 
   navigator.getBattery?.().then((b) => {
-    const upd = () => ($("#mb-battery").textContent = Math.round(b.level * 100) + "%");
+    const upd = () => { $("#mb-battery").textContent = Math.round(b.level * 100) + "%"; $("#mb-battery-fill").setAttribute("width", Math.max(2, 18 * b.level)); };
     upd(); b.onlevelchange = upd;
   });
 

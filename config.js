@@ -10,7 +10,7 @@ window.CONFIG = {
   location: "Kathmandu, Nepal",
   timezone: "Asia/Kathmandu",
   coords: { lat: 27.7172, lon: 85.324 },
-  avatar: "", // TODO: path/URL to a photo, e.g. "assets/me.jpg" (blank = initials)
+  avatar: "assets/avatar.jpg", // square photo used for the lock screen and About Me (blank = initials)
   email: "kushal@example.com", // TODO
   phone: "", // TODO optional
   resumeUrl: "", // TODO: link to a PDF, e.g. "assets/resume.pdf"
@@ -52,8 +52,8 @@ window.CONFIG = {
     { title: "Ideas", body: "Your scratchpad — notes you write here are saved in this browser." },
   ],
 
-  // Photos app: add your own image URLs (blank = gradient placeholders)
-  photos: [], // TODO e.g. ["assets/photo1.jpg", "assets/photo2.jpg"]
+  // Photos app: your images are shown first, followed by gradient placeholders
+  photos: ["assets/me.jpg"], // TODO add more, e.g. "assets/photo2.jpg"
 
   // Music app: add MP3 URLs (optional)
   music: [ // TODO
