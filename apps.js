@@ -328,6 +328,87 @@ const APPS = {
     },
   },
 
+  kite: {
+    name: "Kite Rush", icon: "🪁", bg: "linear-gradient(180deg,#7fd3ff,#ff9a62)", w: 440, h: 600, fixed: true,
+    render(body) {
+      body.innerHTML = `<div class="game kite-game"><div>Score: <b class="sc">0</b> · Best: <b class="best">${store.get("kite", 0)}</b></div><canvas width="400" height="500" tabindex="0"></canvas><div class="msg">Click / tap / Space to fly your Dashain kite 🪁</div></div>`;
+      const cv = body.querySelector("canvas"), ctx = cv.getContext("2d"), W = 400, H = 500, GAP = 150, OW = 62;
+      const msg = body.querySelector(".msg"), scEl = body.querySelector(".sc");
+      let state = "ready", kite, obs, score, speed, spawn, raf, last, t = 0;
+      const reset = () => { kite = { x: 110, y: H / 2, vy: 0 }; obs = []; score = 0; speed = 150; spawn = 0; scEl.textContent = 0; };
+      const flap = () => {
+        if (state === "over") { reset(); state = "ready"; msg.textContent = "Click / tap / Space to fly your Dashain kite 🪁"; return; }
+        if (state === "ready") { state = "play"; msg.textContent = "Fly through the gaps!"; }
+        kite.vy = -320;
+      };
+      const crash = () => {
+        state = "over";
+        if (score > store.get("kite", 0)) { store.set("kite", score); body.querySelector(".best").textContent = score; }
+        msg.textContent = `Your kite got cut! 🪁✂️ Score ${score}. Click or Space to retry.`;
+      };
+      const update = (dt) => {
+        if (state === "ready") { kite.y = H / 2 + Math.sin(t * 3) * 8; return; }
+        if (state !== "play") return;
+        kite.vy += 1050 * dt; kite.y += kite.vy * dt;
+        speed += dt * 3;
+        spawn -= dt;
+        if (spawn <= 0) { obs.push({ x: W + 10, gy: 90 + Math.random() * (H - 180 - GAP), passed: false }); spawn = 1.55; }
+        obs.forEach((o) => {
+          o.x -= speed * dt;
+          if (!o.passed && o.x + OW < kite.x) { o.passed = true; scEl.textContent = ++score; }
+        });
+        obs = obs.filter((o) => o.x > -OW - 10);
+        if (kite.y < 0 || kite.y > H - 30) return crash();
+        for (const o of obs) {
+          if (kite.x + 12 > o.x && kite.x - 12 < o.x + OW && (kite.y - 12 < o.gy || kite.y + 12 > o.gy + GAP)) return crash();
+        }
+      };
+      const drawTower = (x, top) => {
+        // tiered pagoda rising from the ground
+        ctx.fillStyle = "#9b3b22"; ctx.fillRect(x + 8, top, OW - 16, H - top);
+        for (let y = top + 18; y < H; y += 46) {
+          ctx.fillStyle = "#4a2a1a";
+          ctx.beginPath(); ctx.moveTo(x - 4, y + 10); ctx.lineTo(x + OW / 2, y - 6); ctx.lineTo(x + OW + 4, y + 10); ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = "#e8b43a"; ctx.beginPath(); ctx.moveTo(x + OW / 2 - 5, top); ctx.lineTo(x + OW / 2, top - 14); ctx.lineTo(x + OW / 2 + 5, top); ctx.fill();
+      };
+      const drawCloud = (x, bottom) => {
+        ctx.fillStyle = "#5b6378"; ctx.fillRect(x, 0, OW, bottom - 14);
+        ctx.fillStyle = "#6e778e";
+        [[10, 0], [31, 6], [52, 0]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(x + dx, bottom - 14 + dy, 16, 0, Math.PI * 2); ctx.fill(); });
+      };
+      const draw = () => {
+        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#7fd3ff"); g.addColorStop(0.75, "#ffd0a1"); g.addColorStop(1, "#ff9a62");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // distant Himalaya
+        ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.moveTo(0, 360);
+        [[60, 300], [120, 340], [190, 270], [250, 330], [320, 285], [400, 345]].forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(400, H); ctx.lineTo(0, H); ctx.fill();
+        obs.forEach((o) => { drawCloud(o.x, o.gy); drawTower(o.x, o.gy + GAP); });
+        ctx.fillStyle = "#6b8e4e"; ctx.fillRect(0, H - 30, W, 30);
+        // kite: diamond with a waving tail and string
+        const { x, y } = kite, tilt = Math.max(-0.5, Math.min(0.6, (kite.vy || 0) / 700));
+        ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 14); ctx.quadraticCurveTo(x - 60, y + 80, x - 110, H - 30); ctx.stroke();
+        ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+        ctx.strokeStyle = "#dc143c"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 16);
+        for (let i = 1; i <= 4; i++) ctx.lineTo(-i * 7, 16 + i * 6 + Math.sin(t * 10 + i) * 4); ctx.stroke();
+        ctx.fillStyle = "#dc143c"; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(14, 0); ctx.lineTo(0, 16); ctx.lineTo(-14, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#003893"; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(14, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(-14, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        if (state === "over") { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#fff"; ctx.font = "bold 28px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Kite cut!", W / 2, H / 2 - 10); ctx.font = "16px Inter, sans-serif"; ctx.fillText(`Score ${score}`, W / 2, H / 2 + 18); ctx.textAlign = "left"; }
+      };
+      const loop = (now) => {
+        const dt = Math.min(0.033, (now - (last || now)) / 1000); last = now; t += dt;
+        update(dt); draw(); raf = requestAnimationFrame(loop);
+      };
+      cv.addEventListener("pointerdown", (e) => { e.preventDefault(); cv.focus(); flap(); });
+      cv.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "ArrowUp" || e.key === "w") { e.preventDefault(); flap(); } });
+      reset(); raf = requestAnimationFrame(loop);
+      setTimeout(() => cv.focus(), 50);
+      return () => cancelAnimationFrame(raf);
+    },
+  },
+
   settings: {
     name: "System Settings", icon: "⚙️", bg: "linear-gradient(180deg,#a0a4ab,#5d6168)", w: 640, h: 500,
     render(body) {
@@ -356,5 +437,5 @@ const APPS = {
 
 for (const id in APPS) APPS[id].svg = ICONS[id];
 
-const DOCK = ["finder", "about", "projects", "safari", "mail", "notes", "terminal", "photos", "music", "weather", "calculator", "snake", "settings", "|", "trash"];
-const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["snake", "🐍", "Snake"]];
+const DOCK = ["finder", "about", "projects", "safari", "mail", "notes", "terminal", "photos", "music", "weather", "calculator", "snake", "kite", "settings", "|", "trash"];
+const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["snake", "🐍", "Snake"], ["kite", "🪁", "Kite Rush"]];

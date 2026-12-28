@@ -64,6 +64,12 @@ const ICONS = {
     sq("url(#snA)") + `<path d="M26 70 L26 56 Q26 46 36 46 L60 46 Q72 46 72 36 L72 30" stroke="#d6ffe5" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
      <circle cx="72" cy="28" r="7" fill="#d6ffe5"/><circle cx="74" cy="26" r="1.6" fill="#0f5c31"/><circle cx="34" cy="74" r="5" fill="#ffb347"/>`),
 
+  kite: svg(lg("kiA", "#7fd3ff", "#ffb36b"),
+    sq("url(#kiA)") + `<path d="M66 70 Q58 80 46 78 Q36 76 30 86" stroke="#fff" stroke-width="1.5" fill="none" opacity=".85"/>
+     <g transform="rotate(-12 54 44)"><path d="M54 18 L74 44 L54 70 L34 44Z" fill="#dc143c"/><path d="M54 18 L74 44 L54 44Z M54 70 L34 44 L54 44Z" fill="#003893"/>
+     <line x1="54" y1="18" x2="54" y2="70" stroke="#fff" stroke-width="1.2" opacity=".7"/><line x1="34" y1="44" x2="74" y2="44" stroke="#fff" stroke-width="1.2" opacity=".7"/></g>
+     <path d="M57 70 L52 76 L58 80 L53 86" stroke="#dc143c" stroke-width="2.5" fill="none" stroke-linecap="round"/>`),
+
   settings: svg(lg("seA", "#a7abb3", "#61656d") + lg("seB", "#e9ebee", "#b3b7be"),
     sq("url(#seA)") + `<g transform="translate(50 50)"><g fill="url(#seB)">${Array.from({ length: 12 }, (_, i) => `<rect x="-4" y="-34" width="8" height="12" rx="2" transform="rotate(${i * 30})"/>`).join("")}</g>
      <circle r="25" fill="url(#seB)"/><circle r="16" fill="#6d7179"/><circle r="9" fill="url(#seB)"/></g>`),

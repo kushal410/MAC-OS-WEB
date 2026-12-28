@@ -281,7 +281,9 @@ progress { width: 100%; height: 4px; accent-color: var(--accent); }
 
 /* Game: Snake */
 .game { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0e1a12; color: #b6f5c6; font-family: var(--mono); }
-.game canvas { background: #12241a; border-radius: 8px; box-shadow: inset 0 0 0 2px #1f3d2a; }
+.game canvas { background: #12241a; border-radius: 8px; box-shadow: inset 0 0 0 2px #1f3d2a; max-width: 100%; }
+.kite-game { background: #1d2a44; color: #ffe2c2; }
+.kite-game canvas { touch-action: none; cursor: pointer; }
 
 /* ---------- Spotlight / CC / notifications ---------- */
 #spotlight { position: fixed; inset: 0; z-index: 7000; display: flex; justify-content: center; padding-top: 18vh; background: rgba(0,0,0,.1); }
