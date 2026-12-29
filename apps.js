@@ -54,7 +54,7 @@ const Sections = {
 
   resume: () => `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-      <div><h1>${esc(C.fullName)}</h1><div class="muted">${esc(C.role)} · ${esc(C.location)} · ${esc(C.email)}</div></div>
+      <div><h1>${esc(C.fullName)}</h1><div class="muted">${esc(C.role)} · ${esc(C.location)}</div><div class="muted" style="font-size:13px">${esc(C.email)}${C.phone ? " · " + esc(C.phone) : ""}</div></div>
       ${C.resumeUrl ? `<a class="btn" href="${esc(C.resumeUrl)}" target="_blank" rel="noopener">⬇ Download PDF</a>` : ""}
     </div>
     <h2>Experience</h2>
@@ -194,8 +194,10 @@ const APPS = {
     name: "Photos", icon: "🌸", bg: "conic-gradient(from 0deg,#ff5f57,#febc2e,#28c840,#0a84ff,#bf5af2,#ff5f57)", w: 760, h: 520,
     render(body) {
       const placeholders = ["🏔️", "🛕", "🥟", "🌄", "🪁", "🙏", "🌺", "🏞️", "🐐"].map((e, i) => ({ e, g: `linear-gradient(${i * 40}deg, hsl(${i * 37},70%,60%), hsl(${i * 37 + 60},70%,45%))` }));
-      const items = [...C.photos.map((u) => ({ u })), ...placeholders];
-      body.innerHTML = `<div class="photos-grid">${items.map((p, i) => `<div data-i="${i}" style="background:${p.u ? `url('${esc(p.u)}') center/cover` : p.g}">${p.u ? "" : p.e}</div>`).join("")}</div>`;
+      const items = C.photos.length
+        ? C.photos.map((p) => (typeof p === "string" ? { u: p, t: p } : { u: p.src, t: p.thumb || p.src }))
+        : placeholders;
+      body.innerHTML = `<div class="photos-grid">${items.map((p, i) => `<div data-i="${i}" style="background:${p.u ? `url('${esc(p.t)}') center/cover` : p.g}">${p.u ? "" : p.e}</div>`).join("")}</div>`;
       body.querySelectorAll("[data-i]").forEach((d) => (d.onclick = () => {
         const p = items[d.dataset.i];
         const lb = document.createElement("div"); lb.className = "lightbox";

@@ -5,18 +5,18 @@
 window.CONFIG = {
   name: "KUSHAL ViP MAC",
   fullName: "Kushal Niraula",
-  role: "Senior QA Engineer",
-  tagline: "4+ years making web, mobile and AI products reliable — I break it so your users don't.",
+  role: "Senior Quality Assurance Engineer",
+  tagline: "Currently Senior Quality Assurance Engineer at Palm Mind — I break it so your users don't.",
   location: "Kathmandu, Nepal",
   timezone: "Asia/Kathmandu",
   coords: { lat: 27.7172, lon: 85.324 },
   avatar: "assets/avatar.jpg", // square photo used for the lock screen and About Me (blank = initials)
   email: "kushalniraula41@gmail.com",
-  phone: "", // optional
-  resumeUrl: "", // optional: link to a PDF, e.g. "assets/resume.pdf"
+  phone: "+977 9860759186",
+  resumeUrl: "assets/Kushal_Niraula_QA.pdf",
 
   about: [
-    "Namaste! 🙏 I'm Kushal, a Senior QA Engineer based in Kathmandu, Nepal, with 4+ years across four companies — from manual and web QA to mobile automation, and now agentic AI.",
+    "Namaste! 🙏 I'm Kushal, a Senior Quality Assurance Engineer based in Kathmandu, Nepal, with 4+ years across four companies — from manual and web QA to mobile automation, and now agentic AI.",
     "Today I lead QA for AI-powered chatbots and agentic products: RAG pipelines, NLP behaviour, knowledge bases, prompts, guardrails and conversational workflows — alongside functional, API, integration, regression and end-to-end testing.",
     "Outside of work I play football, swim, travel, listen to music and keep learning new skills on YouTube. But building projects and levelling up software quality is what I'm best at.",
     "Open to hybrid, onsite or fully remote roles, and available for freelance work.",
@@ -92,8 +92,21 @@ window.CONFIG = {
     { title: "Ideas", body: "Your scratchpad — notes you write here are saved in this browser." },
   ],
 
-  // Photos app: your images are shown first, followed by gradient placeholders
-  photos: ["assets/me.jpg"], // TODO add more, e.g. "assets/photo2.jpg"
+  // Photos app: full-size image plus a small thumbnail for the grid
+  photos: [
+    { src: "assets/me.jpg", thumb: "assets/avatar.jpg" },
+    { src: "assets/photos/01.jpg", thumb: "assets/photos/thumbs/01.jpg" },
+    { src: "assets/photos/02.jpg", thumb: "assets/photos/thumbs/02.jpg" },
+    { src: "assets/photos/03.jpg", thumb: "assets/photos/thumbs/03.jpg" },
+    { src: "assets/photos/04.jpg", thumb: "assets/photos/thumbs/04.jpg" },
+    { src: "assets/photos/05.jpg", thumb: "assets/photos/thumbs/05.jpg" },
+    { src: "assets/photos/06.jpg", thumb: "assets/photos/thumbs/06.jpg" },
+    { src: "assets/photos/07.jpg", thumb: "assets/photos/thumbs/07.jpg" },
+    { src: "assets/photos/08.jpg", thumb: "assets/photos/thumbs/08.jpg" },
+    { src: "assets/photos/09.jpg", thumb: "assets/photos/thumbs/09.jpg" },
+    { src: "assets/photos/10.jpg", thumb: "assets/photos/thumbs/10.jpg" },
+    { src: "assets/photos/11.jpg", thumb: "assets/photos/thumbs/11.jpg" },
+  ],
 
   // Music app: add MP3 URLs (optional)
   music: [ // TODO
