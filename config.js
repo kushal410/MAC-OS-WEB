@@ -39,11 +39,12 @@ window.CONFIG = {
     { name: "Bug Tracker Dashboard", emoji: "🐞", desc: "Dashboard summarising bug trends per sprint.", tags: ["Jira", "Charts"], url: "" },
   ],
 
-  socials: [ // TODO: fill in your real links
+  socials: [ // your profile links
     { label: "GitHub", icon: "🐙", url: "https://github.com/kushal410" },
-    { label: "LinkedIn", icon: "💼", url: "https://www.linkedin.com/" },
-    { label: "Instagram", icon: "📸", url: "https://www.instagram.com/" },
-    { label: "X / Twitter", icon: "🐦", url: "https://x.com/" },
+    { label: "LinkedIn", icon: "💼", url: "https://www.linkedin.com/in/kushal-niraula-368594287/" },
+    { label: "Instagram", icon: "📸", url: "https://www.instagram.com/kushal_vip/" },
+    { label: "X / Twitter", icon: "🐦", url: "https://x.com/ViPB0i" },
+    { label: "Portfolio", icon: "🌐", url: "https://www.niraulakushal.com.np/" },
   ],
 
   notes: [
