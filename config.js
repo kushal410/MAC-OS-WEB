@@ -110,15 +110,15 @@ window.CONFIG = {
 
   // Music app: files live in the music/ folder
   music: [
-    { title: "Behos", artist: "Sushant KC", src: "music/Sushant KC - Behos(MP3_160K).mp3" },
-    { title: "Maya Ma", artist: "Sushant KC", src: "music/Sushant KC - Maya ma (Official Music Video)(MP3_160K).mp3" },
-    { title: "Timi Sangai", artist: "Apurva Tamang", src: "music/Timi Sangai - Apurva Tamang _ Official MV _(MP3_160K).mp3" },
-    { title: "Timi Bhayea Kafi", artist: "Samir Shrestha", src: "music/Samir Shrestha - Timi Bhayea Kafi (From _Rammita Koo Pirati_)(MP3_160K).mp3" },
-    { title: "Paribhasa", artist: "Purna Rai & Dajubhaiharu", src: "music/Purna Rai _ Dajubhaiharu-Paribhasa(MP3_160K).mp3" },
-    { title: "Tungna Ko Dhoon Ma (Cover)", artist: "Prayatna Shrestha", src: "music/Tungnako Dhoon Ma cover  Prayatna Shrestha dai   Me _ My Guitar   S02 E01(MP3_160K).mp3" },
-    { title: "Ganga Dharaye Shiv (Lofi)", artist: "Om Namah Shivay", src: "music/गंगा धराय शिव गंगा धराय - Lofi Version of Ganga Dharaye Shiv Ganga Dharaye - Om Namah Shivay(MP3_160K).mp3" },
+    { title: "Behos", artist: "Sushant KC", src: "music/Sushant KC - Behos(MP3_160K).mp3", cover: "assets/covers/behos.jpg" },
+    { title: "Maya Ma", artist: "Sushant KC", src: "music/Sushant KC - Maya ma (Official Music Video)(MP3_160K).mp3", cover: "assets/covers/maya-ma.jpg" },
+    { title: "Timi Sangai", artist: "Apurva Tamang", src: "music/Timi Sangai - Apurva Tamang _ Official MV _(MP3_160K).mp3", cover: "assets/covers/timi-sangai.jpg" },
+    { title: "Timi Bhayea Kafi", artist: "Samir Shrestha", src: "music/Samir Shrestha - Timi Bhayea Kafi (From _Rammita Koo Pirati_)(MP3_160K).mp3", cover: "assets/covers/timi-bhayea-kafi.jpg" },
+    { title: "Paribhasa", artist: "Purna Rai & Dajubhaiharu", src: "music/Purna Rai _ Dajubhaiharu-Paribhasa(MP3_160K).mp3", cover: "assets/covers/paribhasa.jpg" },
+    { title: "Tungna Ko Dhoon Ma (Cover)", artist: "Prayatna Shrestha", src: "music/Tungnako Dhoon Ma cover  Prayatna Shrestha dai   Me _ My Guitar   S02 E01(MP3_160K).mp3", cover: "assets/covers/tungna-ko-dhoon-ma.jpg" },
+    { title: "Ganga Dharaye Shiv (Lofi)", artist: "Pawan Brijwasi", src: "music/गंगा धराय शिव गंगा धराय - Lofi Version of Ganga Dharaye Shiv Ganga Dharaye - Om Namah Shivay(MP3_160K).mp3", cover: "assets/covers/ganga-dharaye.jpg" },
     { title: "Tears in Heaven", artist: "Eric Clapton", src: "music/Eric_Clapton_-_Tears_In_Heaven_(Official_Video)(256k).mp3" },
-    { title: "See You Again", artist: "Wiz Khalifa ft. Charlie Puth", src: "music/Wiz Khalifa - See You Again (Lyrics) ft. Charlie Puth (1).mp3" },
-    { title: "Valhalla Calling", artist: "Miracle of Sound ft. Peyton Parrish", src: "music/VALHALLA CALLING(MP3_160K).mp3" },
+    { title: "See You Again", artist: "Wiz Khalifa ft. Charlie Puth", src: "music/Wiz Khalifa - See You Again (Lyrics) ft. Charlie Puth (1).mp3", cover: "assets/covers/see-you-again.jpg" },
+    { title: "Valhalla Calling", artist: "Miracle of Sound ft. Peyton Parrish", src: "music/VALHALLA CALLING(MP3_160K).mp3", cover: "assets/covers/valhalla-calling.jpg" },
   ],
 };

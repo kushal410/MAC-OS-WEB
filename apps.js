@@ -213,13 +213,16 @@ const APPS = {
       const tracks = C.music; let i = 0; const audio = new Audio(); audio.preload = "metadata";
       const mmss = (s) => (isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
       body.innerHTML = `<div class="music"><div class="album">🎧</div><div style="text-align:center"><b class="t"></b><div class="muted a"></div></div>
-        <progress value="0" max="1" title="Click to seek"></progress><div class="times muted"><span class="cur">0:00</span><span class="dur">0:00</span></div>
-        <div class="controls"><button data-a="prev">⏮</button><button data-a="play">▶️</button><button data-a="next">⏭</button></div>
-        <div class="track-list">${tracks.map((t, n) => `<div class="track" data-n="${n}"><span>${esc(t.title)}</span><span class="muted">${esc(t.artist)}</span></div>`).join("")}</div></div>`;
+        <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek" disabled><div class="times muted"><span class="cur">0:00</span><span class="dur">0:00</span></div>
+        <div class="controls"><button data-a="prev" title="Previous">⏮</button><button class="skip" data-a="back" title="Back 10 seconds">−10s</button><button data-a="play" title="Play / pause">▶️</button><button class="skip" data-a="fwd" title="Forward 10 seconds">+10s</button><button data-a="next" title="Next">⏭</button></div>
+        <div class="track-list">${tracks.map((t, n) => `<div class="track" data-n="${n}"><i class="thumb" style="${t.cover ? `background-image:url('${esc(t.cover)}')` : ""}">${t.cover ? "" : "🎵"}</i><span>${esc(t.title)}</span><span class="muted">${esc(t.artist)}</span></div>`).join("")}</div></div>`;
       const $ = (s) => body.querySelector(s), album = $(".album"), playBtn = $('[data-a="play"]');
       const load = (n) => {
         i = (n + tracks.length) % tracks.length; const t = tracks[i];
         $(".t").textContent = t.title; $(".a").textContent = t.artist;
+        album.classList.toggle("has-cover", !!t.cover);
+        album.style.backgroundImage = t.cover ? `url('${t.cover}')` : "";
+        album.textContent = t.cover ? "" : "🎧";
         body.querySelectorAll(".track").forEach((el) => el.classList.toggle("active", +el.dataset.n === i));
         audio.src = t.src ? encodeURI(t.src) : "";
       };
@@ -232,16 +235,27 @@ const APPS = {
       $('[data-a="next"]').onclick = () => { load(i + 1); if (!audio.paused || album.classList.contains("spin")) play(); };
       $('[data-a="prev"]').onclick = () => { load(i - 1); if (album.classList.contains("spin")) play(); };
       body.querySelectorAll(".track").forEach((el) => (el.onclick = () => { load(+el.dataset.n); play(); }));
+      // Seek slider: drag or click anywhere on it; the time label follows while dragging
+      const seek = $(".seek");
+      let dragging = false;
+      const paintSeek = (frac) => { seek.value = Math.round(frac * 1000); seek.style.setProperty("--p", frac * 100 + "%"); };
       audio.ontimeupdate = () => {
-        $("progress").value = audio.duration ? audio.currentTime / audio.duration : 0;
+        if (dragging || !audio.duration) return;
+        paintSeek(audio.currentTime / audio.duration);
         $(".cur").textContent = mmss(audio.currentTime);
       };
-      audio.onloadedmetadata = () => ($(".dur").textContent = mmss(audio.duration));
-      $("progress").onclick = (e) => {
-        if (!audio.duration) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+      audio.onloadedmetadata = () => { $(".dur").textContent = mmss(audio.duration); seek.disabled = false; };
+      audio.onemptied = () => { seek.disabled = true; paintSeek(0); $(".cur").textContent = "0:00"; $(".dur").textContent = "0:00"; };
+      seek.oninput = () => {
+        dragging = true;
+        const frac = seek.value / 1000;
+        seek.style.setProperty("--p", frac * 100 + "%");
+        if (audio.duration) $(".cur").textContent = mmss(frac * audio.duration);
       };
+      seek.onchange = () => { dragging = false; if (audio.duration) audio.currentTime = (seek.value / 1000) * audio.duration; };
+      const skipBy = (s) => { if (audio.duration) audio.currentTime = Math.min(audio.duration, Math.max(0, audio.currentTime + s)); };
+      $('[data-a="back"]').onclick = () => skipBy(-10);
+      $('[data-a="fwd"]').onclick = () => skipBy(10);
       audio.onended = () => { load(i + 1); play(); };
       load(0);
       return () => audio.pause();

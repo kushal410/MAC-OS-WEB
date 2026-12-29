@@ -248,16 +248,28 @@ body.dark .window.inactive .titlebar .lights span { background: #4a4a4e !importa
 /* Music */
 .music { display: flex; flex-direction: column; align-items: center; padding: 26px; gap: 12px; height: 100%; }
 .album { flex-shrink: 0; width: 180px; height: 180px; border-radius: 14px; background: linear-gradient(135deg, #dc143c, #845ec2, #003893); display: grid; place-items: center; font-size: 70px; box-shadow: 0 14px 40px rgba(0,0,0,.3); }
+.album.has-cover { width: 100%; max-width: 320px; height: auto; aspect-ratio: 16 / 9; background-size: cover; background-position: center; }
 .album.spin { animation: pulse 1.6s ease-in-out infinite; }
+.track { align-items: center; gap: 10px; }
+.track .thumb { flex-shrink: 0; width: 44px; height: 25px; border-radius: 4px; background: var(--hover) center/cover; display: grid; place-items: center; font-size: 12px; font-style: normal; }
+.track span:not(.muted) { flex: 1; min-width: 0; }
 @keyframes pulse { 50% { transform: scale(1.03); } }
 .controls { display: flex; gap: 22px; font-size: 26px; }
 .controls button { cursor: pointer; }
 .track-list { width: 100%; margin-top: 8px; }
 .track { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 6px; cursor: pointer; }
 .track:hover, .track.active { background: var(--hover); }
-progress { width: 100%; height: 4px; accent-color: var(--accent); cursor: pointer; }
+.seek { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; cursor: pointer; --p: 0%; }
+.seek:disabled { cursor: default; opacity: .5; }
+.seek::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--p), var(--hover) var(--p)); }
+.seek::-moz-range-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--p), var(--hover) var(--p)); }
+.seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.seek:hover::-webkit-slider-thumb { transform: scale(1.15); }
+.controls { align-items: center; }
+.controls .skip { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 12px; background: var(--hover); }
 .times { width: 100%; display: flex; justify-content: space-between; font-size: 11px; margin-top: -6px; }
-.track span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px; }
+.track span:not(.muted) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .track span:last-child { white-space: nowrap; font-size: 12px; }
 
 /* Calculator */
