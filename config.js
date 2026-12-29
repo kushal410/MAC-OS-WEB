@@ -1,42 +1,81 @@
 // ============================================================
 //  EDIT THIS FILE to personalise your KUSHAL ViP MAC desktop.
-//  Everything marked "TODO" is a placeholder for your details.
+//  Your details, apps content and links all live here.
 // ============================================================
 window.CONFIG = {
   name: "KUSHAL ViP MAC",
   fullName: "Kushal Niraula",
-  role: "QA Engineer", // TODO: your title
-  tagline: "Breaking things so users don't have to.", // TODO
+  role: "Senior QA Engineer",
+  tagline: "4+ years making web, mobile and AI products reliable — I break it so your users don't.",
   location: "Kathmandu, Nepal",
   timezone: "Asia/Kathmandu",
   coords: { lat: 27.7172, lon: 85.324 },
   avatar: "assets/avatar.jpg", // square photo used for the lock screen and About Me (blank = initials)
-  email: "kushal@example.com", // TODO
-  phone: "", // TODO optional
-  resumeUrl: "", // TODO: link to a PDF, e.g. "assets/resume.pdf"
+  email: "kushalniraula41@gmail.com",
+  phone: "", // optional
+  resumeUrl: "", // optional: link to a PDF, e.g. "assets/resume.pdf"
 
   about: [
-    "Namaste! 🙏 I'm Kushal, based in Kathmandu, Nepal.",
-    "I work on software quality — test automation, API testing and making sure products ship without surprises.", // TODO
-    "Outside work you'll find me exploring the valley, hiking to viewpoints around the Himalayas and tinkering with side projects.", // TODO
+    "Namaste! 🙏 I'm Kushal, a Senior QA Engineer based in Kathmandu, Nepal, with 4+ years across four companies — from manual and web QA to mobile automation, and now agentic AI.",
+    "Today I lead QA for AI-powered chatbots and agentic products: RAG pipelines, NLP behaviour, knowledge bases, prompts, guardrails and conversational workflows — alongside functional, API, integration, regression and end-to-end testing.",
+    "Outside of work I play football, swim, travel, listen to music and keep learning new skills on YouTube. But building projects and levelling up software quality is what I'm best at.",
+    "Open to hybrid, onsite or fully remote roles, and available for freelance work.",
   ],
 
-  skills: ["Manual Testing", "Test Automation", "Playwright", "Postman / API Testing", "Jira", "JavaScript", "SQL", "CI/CD"], // TODO
-
-  experience: [ // TODO
-    { title: "QA Engineer", org: "KeepMe", period: "2024 — Present", detail: "Test planning, automation and release quality." },
-    { title: "Junior QA", org: "Company Name", period: "2022 — 2024", detail: "Manual and regression testing for web apps." },
+  skills: [
+    "Manual Testing", "Test Case Design", "Regression", "SDLC / STLC", "Test Strategy",
+    "Selenium (Python)", "Appium (Python)", "Playwright", "Cucumber (BDD)",
+    "Postman / Newman", "REST APIs", "SQL Validation",
+    "GitHub Actions", "Jenkins", "BrowserStack",
+    "Lighthouse", "Grafana k6", "OWASP ZAP",
+    "AI / LLM Testing", "JIRA", "Trello", "Git",
   ],
 
-  education: [ // TODO
-    { title: "Bachelor's Degree", org: "University Name, Kathmandu", period: "2018 — 2022" },
+  experience: [
+    { title: "Senior QA Engineer", org: "Palm Mind", period: "Jul 2026 — Present",
+      highlights: [
+        "Leading QA for AI-powered chatbots and agentic AI products — RAG, NLP, knowledge bases, prompts, guardrails and conversational workflows.",
+        "Functional, API, integration, regression and E2E testing across multiple clients and environments.",
+        "Automation with Python, Playwright and Appium, with cross-device testing on BrowserStack.",
+        "API validation and CI/CD test automation with Postman/Newman, GitHub Actions and Jenkins.",
+      ],
+      stack: ["Python", "Playwright", "Appium", "BrowserStack", "Postman/Newman", "GitHub Actions", "Jenkins"] },
+    { title: "Lead QA Automation Engineer", org: "Hot Stone Innovation · Bhaktapur", period: "Aug 2025 — Jun 2026",
+      highlights: [
+        "Tested iOS and Android loyalty apps end-to-end (Hotstone London, Rai Restaurant, 2Klips) — onboarding, auth, rewards and account flows.",
+        "Built mobile automation with Appium (Python) and Appium Inspector; ran regression suites every release.",
+        "API testing with Postman and Newman; CI smoke/regression runs on GitHub Actions and Jenkins.",
+      ],
+      stack: ["Appium", "Python", "Postman", "Newman", "GitHub Actions", "Jenkins"] },
+    { title: "Software QA Automation Engineer", org: "Binary Digits · Sinamangal", period: "Aug 2024 — Aug 2025",
+      highlights: [
+        "Designed and executed manual test cases for features, bug fixes and regression cycles.",
+        "Web automation with Selenium (Python) for key workflows, reducing repetitive manual testing.",
+        "REST API verification in Postman, including negative scenarios.",
+      ],
+      stack: ["Selenium", "Python", "Postman", "Trello"] },
+    { title: "Software QA Automation Engineer", org: "Deerhold Ltd. · Sifal", period: "Sep 2023 — Aug 2024",
+      highlights: [
+        "Functional, integration and regression testing across multiple products and client projects.",
+        "Cross-browser testing and SQL checks to confirm data integrity in critical workflows.",
+        "Improved QA consistency — test documentation, bug triage and re-test verification.",
+      ],
+      stack: ["SQL", "Cross-browser testing"] },
   ],
 
-  projects: [ // TODO
-    { name: "macOS Web Portfolio", emoji: "💻", desc: "This site — a macOS-style desktop that runs in the browser.", tags: ["HTML", "CSS", "JS"], url: "" },
-    { name: "API Test Suite", emoji: "🧪", desc: "Automated API regression suite with reports in CI.", tags: ["Postman", "Newman"], url: "" },
-    { name: "E2E Automation", emoji: "🤖", desc: "End-to-end browser tests covering critical user flows.", tags: ["Playwright", "TypeScript"], url: "" },
-    { name: "Bug Tracker Dashboard", emoji: "🐞", desc: "Dashboard summarising bug trends per sprint.", tags: ["Jira", "Charts"], url: "" },
+  education: [
+    { title: "Bachelor of Software Engineering", org: "NCIT, Pokhara University · Balkumari", period: "2023", detail: "Majors: Cloud Computing, Network Security" },
+  ],
+
+  projects: [
+    { name: "Hotstone London Loyalty App", emoji: "🏨", desc: "End-to-end testing of sign-up/login, profiles, rewards/points logic, offers and redemption. Core journeys automated with Appium (Python) in CI.", tags: ["iOS & Android", "Appium", "2026"], url: "" },
+    { name: "Rai Japanese Restaurant Loyalty App", emoji: "🍣", desc: "Functional and regression testing across devices — user flows, performance and edge cases, plus API checks on auth and loyalty endpoints.", tags: ["iOS & Android", "API", "2025"], url: "" },
+    { name: "2Klips Dating App", emoji: "💬", desc: "Manual and automated testing (Appium & Selenium) of core workflows and authentication, with regression and defect tracking.", tags: ["Cross-platform", "Appium", "Selenium", "2025"], url: "" },
+    { name: "Government eSifarish System", emoji: "🏛️", desc: "End-to-end functional, integration and basic security testing, with defect tracking and verification across releases.", tags: ["Public sector", "Security"], url: "" },
+    { name: "Know Your Body (KYB) Website", emoji: "🩺", desc: "Functional, cross-browser and accessibility-focused testing; verified interactive tools and UX issues.", tags: ["Web", "Accessibility"], url: "" },
+    { name: "YUWA — Youth Engagement Platform", emoji: "🤝", desc: "Usability, workflow and performance-oriented testing, with bug documentation and regression checks.", tags: ["Web", "Usability"], url: "" },
+    { name: "Online Voting System", emoji: "🗳️", desc: "Functional, security and regression testing; verified vote integrity and correct processing logic.", tags: ["Web", "Security", "2022"], url: "" },
+    { name: "KUSHAL ViP MAC", emoji: "💻", desc: "This site — a macOS-style desktop portfolio that runs in the browser, with apps, games and live Kathmandu weather.", tags: ["HTML", "CSS", "JavaScript"], url: "https://github.com/kushal410/MAC-OS-WEB" },
   ],
 
   socials: [ // your profile links

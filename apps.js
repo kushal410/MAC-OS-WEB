@@ -58,9 +58,11 @@ const Sections = {
       ${C.resumeUrl ? `<a class="btn" href="${esc(C.resumeUrl)}" target="_blank" rel="noopener">⬇ Download PDF</a>` : ""}
     </div>
     <h2>Experience</h2>
-    ${C.experience.map((e) => `<div class="timeline-item"><b>${esc(e.title)}</b> · ${esc(e.org)}<div class="muted" style="font-size:12px">${esc(e.period)}</div><div style="margin-top:4px">${esc(e.detail)}</div></div>`).join("")}
+    ${C.experience.map((e) => `<div class="timeline-item"><b>${esc(e.title)}</b> · ${esc(e.org)}<div class="muted" style="font-size:12px">${esc(e.period)}</div>
+      ${e.highlights ? `<ul class="bullets">${e.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : `<div style="margin-top:4px">${esc(e.detail)}</div>`}
+      ${e.stack ? `<div style="margin-top:6px">${e.stack.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>` : ""}</div>`).join("")}
     <h2>Education</h2>
-    ${C.education.map((e) => `<div class="timeline-item"><b>${esc(e.title)}</b><div>${esc(e.org)}</div><div class="muted" style="font-size:12px">${esc(e.period)}</div></div>`).join("")}
+    ${C.education.map((e) => `<div class="timeline-item"><b>${esc(e.title)}</b><div>${esc(e.org)}</div>${e.detail ? `<div style="font-size:13px">${esc(e.detail)}</div>` : ""}<div class="muted" style="font-size:12px">${esc(e.period)}</div></div>`).join("")}
     <h2>Skills</h2>
     <div>${C.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>`,
 };

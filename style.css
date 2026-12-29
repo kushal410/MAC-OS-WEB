@@ -197,6 +197,8 @@ body.dark .window.inactive .titlebar .lights span { background: #4a4a4e !importa
 .btn:hover { filter: brightness(1.1); text-decoration: none; }
 .btn.ghost { background: var(--hover); color: var(--win-fg); }
 .timeline-item { padding: 10px 0 10px 18px; border-left: 2px solid var(--accent); position: relative; }
+.bullets { margin: 6px 0 0 18px; font-size: 13px; line-height: 1.55; }
+.bullets li { margin-bottom: 3px; }
 .timeline-item::before { content: ""; position: absolute; left: -6px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 
 /* About */
