@@ -38,7 +38,7 @@ const Sections = {
     <h2>Skills</h2>
     <div>${C.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>
     <h2>Find me</h2>
-    <div>${C.socials.map((s) => `<a class="chip" href="${esc(s.url)}" target="_blank" rel="noopener">${s.icon} ${esc(s.label)}</a>`).join("")}</div>`,
+    <div class="socials">${C.socials.map((s) => `<a class="social" href="${esc(s.url)}" target="_blank" rel="noopener">${brandSVG(s.brand) || s.icon}<span>${esc(s.label)}</span></a>`).join("")}</div>`,
 
   projects: () => `
     <h1>Projects</h1><p class="muted" style="margin-bottom:16px">Things I've built and tested.</p>
@@ -170,7 +170,7 @@ const APPS = {
         ["Wikipedia", "📚", "https://en.m.wikipedia.org/wiki/Kathmandu"],
         ["OpenStreetMap", "🗺️", "https://www.openstreetmap.org/export/embed.html?bbox=85.28%2C27.68%2C85.37%2C27.75&layer=mapnik"],
         ["Bing", "🔎", "https://www.bing.com"],
-        ...C.socials.map((s) => [s.label, s.icon, s.url]),
+        ...C.socials.map((s) => [s.label, brandSVG(s.brand) || s.icon, s.url]),
       ];
       body.innerHTML = `<div class="safari"><div class="safari-bar"><button class="btn ghost" data-a="home">⌂</button><input placeholder="Search or enter website name"></div>
         <div class="safari-home"><h1>Favourites</h1><p class="muted">Some sites block being shown inside a frame — those open in a new tab.</p>
@@ -210,9 +210,10 @@ const APPS = {
   music: {
     name: "Music", icon: "🎵", bg: "linear-gradient(180deg,#ff6b81,#fa233b)", w: 380, h: 560,
     render(body) {
-      const tracks = C.music; let i = 0; const audio = new Audio();
+      const tracks = C.music; let i = 0; const audio = new Audio(); audio.preload = "metadata";
+      const mmss = (s) => (isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
       body.innerHTML = `<div class="music"><div class="album">🎧</div><div style="text-align:center"><b class="t"></b><div class="muted a"></div></div>
-        <progress value="0" max="1"></progress>
+        <progress value="0" max="1" title="Click to seek"></progress><div class="times muted"><span class="cur">0:00</span><span class="dur">0:00</span></div>
         <div class="controls"><button data-a="prev">⏮</button><button data-a="play">▶️</button><button data-a="next">⏭</button></div>
         <div class="track-list">${tracks.map((t, n) => `<div class="track" data-n="${n}"><span>${esc(t.title)}</span><span class="muted">${esc(t.artist)}</span></div>`).join("")}</div></div>`;
       const $ = (s) => body.querySelector(s), album = $(".album"), playBtn = $('[data-a="play"]');
@@ -220,7 +221,7 @@ const APPS = {
         i = (n + tracks.length) % tracks.length; const t = tracks[i];
         $(".t").textContent = t.title; $(".a").textContent = t.artist;
         body.querySelectorAll(".track").forEach((el) => el.classList.toggle("active", +el.dataset.n === i));
-        audio.src = t.src || "";
+        audio.src = t.src ? encodeURI(t.src) : "";
       };
       const play = () => {
         if (!tracks[i].src) { OS.notify("Music", "Add MP3 links in config.js → music to play tracks.", "🎵"); return; }
@@ -231,7 +232,16 @@ const APPS = {
       $('[data-a="next"]').onclick = () => { load(i + 1); if (!audio.paused || album.classList.contains("spin")) play(); };
       $('[data-a="prev"]').onclick = () => { load(i - 1); if (album.classList.contains("spin")) play(); };
       body.querySelectorAll(".track").forEach((el) => (el.onclick = () => { load(+el.dataset.n); play(); }));
-      audio.ontimeupdate = () => ($("progress").value = audio.duration ? audio.currentTime / audio.duration : 0);
+      audio.ontimeupdate = () => {
+        $("progress").value = audio.duration ? audio.currentTime / audio.duration : 0;
+        $(".cur").textContent = mmss(audio.currentTime);
+      };
+      audio.onloadedmetadata = () => ($(".dur").textContent = mmss(audio.duration));
+      $("progress").onclick = (e) => {
+        if (!audio.duration) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+      };
       audio.onended = () => { load(i + 1); play(); };
       load(0);
       return () => audio.pause();
@@ -282,10 +292,10 @@ const APPS = {
   mail: {
     name: "Contact", icon: "✉️", bg: "linear-gradient(180deg,#6cc4ff,#1a7cf5)", w: 560, h: 540,
     render(body) {
-      body.innerHTML = `<div class="content"><h1>Get in touch</h1><p class="muted">Say namaste 👋 — this opens your email app with the message ready.</p>
+      body.innerHTML = `<div class="content"><h1>Get in touch</h1><p class="muted">Say namaste 👋 This opens your email app with the message ready.</p>
         <form class="form"><label>Your name</label><input name="n" required><label>Subject</label><input name="s" required>
         <label>Message</label><textarea name="m" required></textarea><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Send ✈️</button>
-        ${C.socials.map((s) => `<a class="btn ghost" href="${esc(s.url)}" target="_blank" rel="noopener">${s.icon}</a>`).join("")}</div></form>
+        ${C.socials.map((s) => `<a class="btn ghost social-btn" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.label)}">${brandSVG(s.brand) || s.icon}</a>`).join("")}</div></form>
         <p class="muted" style="margin-top:16px">📧 ${esc(C.email)}${C.phone ? " · 📞 " + esc(C.phone) : ""}</p></div>`;
       body.querySelector("form").onsubmit = (e) => {
         e.preventDefault(); const f = e.target;

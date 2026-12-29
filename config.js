@@ -6,7 +6,7 @@ window.CONFIG = {
   name: "KUSHAL ViP MAC",
   fullName: "Kushal Niraula",
   role: "Senior Quality Assurance Engineer",
-  tagline: "Currently Senior Quality Assurance Engineer at Palm Mind — I break it so your users don't.",
+  tagline: "Currently Senior Quality Assurance Engineer at Palm Mind. I break it so your users don't.",
   location: "Kathmandu, Nepal",
   timezone: "Asia/Kathmandu",
   coords: { lat: 27.7172, lon: 85.324 },
@@ -16,8 +16,8 @@ window.CONFIG = {
   resumeUrl: "assets/Kushal_Niraula_QA.pdf",
 
   about: [
-    "Namaste! 🙏 I'm Kushal, a Senior Quality Assurance Engineer based in Kathmandu, Nepal, with 4+ years across four companies — from manual and web QA to mobile automation, and now agentic AI.",
-    "Today I lead QA for AI-powered chatbots and agentic products: RAG pipelines, NLP behaviour, knowledge bases, prompts, guardrails and conversational workflows — alongside functional, API, integration, regression and end-to-end testing.",
+    "Namaste! 🙏 I'm Kushal, a Senior Quality Assurance Engineer based in Kathmandu, Nepal, with 4+ years across four companies. I started in manual and web QA, moved into mobile automation, and now work on agentic AI.",
+    "Today I lead QA for AI-powered chatbots and agentic products: RAG pipelines, NLP behaviour, knowledge bases, prompts, guardrails and conversational workflows. I also cover functional, API, integration, regression and end-to-end testing.",
     "Outside of work I play football, swim, travel, listen to music and keep learning new skills on YouTube. But building projects and levelling up software quality is what I'm best at.",
     "Open to hybrid, onsite or fully remote roles, and available for freelance work.",
   ],
@@ -79,11 +79,11 @@ window.CONFIG = {
   ],
 
   socials: [ // your profile links
-    { label: "GitHub", icon: "🐙", url: "https://github.com/kushal410" },
-    { label: "LinkedIn", icon: "💼", url: "https://www.linkedin.com/in/kushal-niraula-368594287/" },
-    { label: "Instagram", icon: "📸", url: "https://www.instagram.com/kushal_vip/" },
-    { label: "X / Twitter", icon: "🐦", url: "https://x.com/ViPB0i" },
-    { label: "Portfolio", icon: "🌐", url: "https://www.niraulakushal.com.np/" },
+    { label: "GitHub", brand: "github", icon: "🐙", url: "https://github.com/kushal410" },
+    { label: "LinkedIn", brand: "linkedin", icon: "💼", url: "https://www.linkedin.com/in/kushal-niraula-368594287/" },
+    { label: "Instagram", brand: "instagram", icon: "📸", url: "https://www.instagram.com/kushal_vip/" },
+    { label: "X / Twitter", brand: "x", icon: "🐦", url: "https://x.com/ViPB0i" },
+    { label: "Portfolio", brand: "web", icon: "🌐", url: "https://www.niraulakushal.com.np/" },
   ],
 
   notes: [
@@ -108,9 +108,17 @@ window.CONFIG = {
     { src: "assets/photos/11.jpg", thumb: "assets/photos/thumbs/11.jpg" },
   ],
 
-  // Music app: add MP3 URLs (optional)
-  music: [ // TODO
-    { title: "Resham Firiri (Lo-fi)", artist: "Add your track", src: "" },
-    { title: "Kathmandu Nights", artist: "Add your track", src: "" },
+  // Music app: files live in the music/ folder
+  music: [
+    { title: "Behos", artist: "Sushant KC", src: "music/Sushant KC - Behos(MP3_160K).mp3" },
+    { title: "Maya Ma", artist: "Sushant KC", src: "music/Sushant KC - Maya ma (Official Music Video)(MP3_160K).mp3" },
+    { title: "Timi Sangai", artist: "Apurva Tamang", src: "music/Timi Sangai - Apurva Tamang _ Official MV _(MP3_160K).mp3" },
+    { title: "Timi Bhayea Kafi", artist: "Samir Shrestha", src: "music/Samir Shrestha - Timi Bhayea Kafi (From _Rammita Koo Pirati_)(MP3_160K).mp3" },
+    { title: "Paribhasa", artist: "Purna Rai & Dajubhaiharu", src: "music/Purna Rai _ Dajubhaiharu-Paribhasa(MP3_160K).mp3" },
+    { title: "Tungna Ko Dhoon Ma (Cover)", artist: "Prayatna Shrestha", src: "music/Tungnako Dhoon Ma cover  Prayatna Shrestha dai   Me _ My Guitar   S02 E01(MP3_160K).mp3" },
+    { title: "Ganga Dharaye Shiv (Lofi)", artist: "Om Namah Shivay", src: "music/गंगा धराय शिव गंगा धराय - Lofi Version of Ganga Dharaye Shiv Ganga Dharaye - Om Namah Shivay(MP3_160K).mp3" },
+    { title: "Tears in Heaven", artist: "Eric Clapton", src: "music/Eric_Clapton_-_Tears_In_Heaven_(Official_Video)(256k).mp3" },
+    { title: "See You Again", artist: "Wiz Khalifa ft. Charlie Puth", src: "music/Wiz Khalifa - See You Again (Lyrics) ft. Charlie Puth (1).mp3" },
+    { title: "Valhalla Calling", artist: "Miracle of Sound ft. Peyton Parrish", src: "music/VALHALLA CALLING(MP3_160K).mp3" },
   ],
 };
