@@ -27,7 +27,7 @@ const OS = {
     el.className = "window";
     el.dataset.id = id;
     Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
-    el.innerHTML = `<div class="titlebar"><div class="lights"><span class="l-close" title="Close">×</span><span class="l-min" title="Minimise">−</span><span class="l-max" title="Zoom">+</span></div><div class="title">${esc(app.name)}</div></div><div class="win-body"></div>${app.fixed ? "" : '<div class="resizer"></div>'}`;
+    el.innerHTML = `<div class="titlebar"><div class="lights"><span class="l-close" title="Close">×</span><span class="l-min" title="Minimise">−</span><span class="l-max" title="Zoom">+</span></div><div class="title">${esc(app.name)}</div></div><div class="win-body"></div>${app.fixed ? "" : ["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((d) => `<div class="rz rz-${d}" data-dir="${d}"></div>`).join("")}`;
     $("#windows").appendChild(el);
     const win = (this.wins[id] = { el, minimized: false, maximized: false });
     win.cleanup = app.render($(".win-body", el), el);
@@ -126,15 +126,38 @@ const OS = {
     });
   },
 
+  // Resize from any edge or corner. Dragging a left/top edge moves the window so the
+  // opposite edge stays put; sizes never go below the minimum or above the menu bar.
   makeResizable(el) {
-    $(".resizer", el).addEventListener("pointerdown", (e) => {
+    const MIN_W = 320, MIN_H = 200;
+    $$(".rz", el).forEach((h) => h.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
-      const sx = e.clientX, sy = e.clientY, ow = el.offsetWidth, oh = el.offsetHeight;
-      const move = (ev) => { el.style.width = Math.max(320, ow + ev.clientX - sx) + "px"; el.style.height = Math.max(200, oh + ev.clientY - sy) + "px"; };
-      const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); };
+      e.preventDefault();
+      const dir = h.dataset.dir, win = this.wins[el.dataset.id];
+      if (win && win.maximized) { win.maximized = false; el.classList.remove("maximized"); }
+      const sx = e.clientX, sy = e.clientY;
+      const ox = el.offsetLeft, oy = el.offsetTop, ow = el.offsetWidth, oh = el.offsetHeight;
+      document.body.style.cursor = getComputedStyle(h).cursor;
+      el.classList.add("resizing");
+      const move = (ev) => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        let x = ox, y = oy, w = ow, hgt = oh;
+        if (dir.includes("e")) w = Math.max(MIN_W, ow + dx);
+        if (dir.includes("s")) hgt = Math.max(MIN_H, oh + dy);
+        if (dir.includes("w")) { w = Math.max(MIN_W, ow - dx); x = ox + ow - w; }
+        if (dir.includes("n")) {
+          hgt = Math.max(MIN_H, oh - dy); y = oy + oh - hgt;
+          if (y < 0) { hgt += y; y = 0; }
+        }
+        Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: hgt + "px" });
+      };
+      const up = () => {
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+        document.body.style.cursor = ""; el.classList.remove("resizing");
+      };
       addEventListener("pointermove", move);
       addEventListener("pointerup", up);
-    });
+    }));
   },
 
   // ---------- Dock ----------

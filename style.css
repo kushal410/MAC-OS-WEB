@@ -177,7 +177,15 @@ body.dark .window.inactive .titlebar .lights span { background: #4a4a4e !importa
 .lights:hover span { color: rgba(0,0,0,.55); }
 .l-close { background: #ff5f57; } .l-min { background: #febc2e; } .l-max { background: #28c840; }
 .win-body { flex: 1; overflow: auto; position: relative; user-select: text; }
-.resizer { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; z-index: 2; }
+.rz { position: absolute; z-index: 4; }
+.rz-n, .rz-s { left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.rz-e, .rz-w { top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.rz-n { top: 0; } .rz-s { bottom: 0; } .rz-e { right: 0; } .rz-w { left: 0; }
+.rz-ne, .rz-nw, .rz-se, .rz-sw { width: 14px; height: 14px; }
+.rz-ne { top: 0; right: 0; cursor: nesw-resize; } .rz-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.rz-nw { top: 0; left: 0; cursor: nwse-resize; } .rz-se { bottom: 0; right: 0; cursor: nwse-resize; }
+.window.resizing, .window.resizing * { user-select: none; }
+.window.resizing iframe { pointer-events: none; }
 
 /* Common layout */
 .split { display: flex; height: 100%; }
@@ -349,7 +357,7 @@ body.dark .window.inactive .titlebar .lights span { background: #4a4a4e !importa
   #widgets, .mb-left .mb-item:not(.mb-logo):not(.mb-app), #mb-weather, .mb-right [title="Battery"], .mb-right [title="Wi‑Fi"] { display: none; }
   #desktop-icons { left: 16px; right: 16px; flex-direction: row; flex-wrap: wrap; }
   .window { left: 0 !important; top: 0 !important; width: 100% !important; height: calc(100% - 84px) !important; border-radius: 0; }
-  .resizer { display: none; }
+  .rz { display: none; }
   .dock-inner { max-width: calc(100vw - 16px); overflow-x: auto; }
   .dock-item { width: 44px !important; height: 44px !important; flex-shrink: 0; }
   .sidebar { width: 130px; }
