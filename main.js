@@ -31,6 +31,7 @@ const OS = {
     $("#windows").appendChild(el);
     const win = (this.wins[id] = { el, minimized: false, maximized: false });
     win.cleanup = app.render($(".win-body", el), el);
+    if (app.fitContent) this.fitToContent(el, ws);
     $(".l-close", el).onclick = (e) => { e.stopPropagation(); this.close(id); };
     $(".l-min", el).onclick = (e) => { e.stopPropagation(); this.minimize(id); };
     $(".l-max", el).onclick = (e) => { e.stopPropagation(); if (!app.fixed) this.maximize(id); };
@@ -42,6 +43,22 @@ const OS = {
     this.updateDock();
     const dockItem = $(`.dock-item[data-id="${id}"]`);
     if (dockItem) { dockItem.classList.add("bounce"); setTimeout(() => dockItem.classList.remove("bounce"), 1200); }
+  },
+
+  // Grow the window to show all of its content (no scrolling), as far as the screen allows,
+  // and keep it centred. Re-run once web fonts finish loading since they change text height.
+  fitToContent(el, ws) {
+    const fit = () => {
+      if (window.innerWidth <= 760 || !el.isConnected) return;
+      const body = $(".win-body", el), inner = body.firstElementChild;
+      const want = inner.scrollHeight + $(".titlebar", el).offsetHeight;
+      const room = ws.height - 84; // space between the menu bar and the top of the dock
+      const h = Math.min(want, room - 4);
+      el.style.height = h + "px";
+      el.style.top = Math.max(4, (room - h) / 2) + "px";
+    };
+    fit();
+    document.fonts?.ready.then(fit);
   },
 
   close(id) {

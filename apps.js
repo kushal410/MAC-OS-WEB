@@ -25,7 +25,7 @@ async function getWeather() {
 
 // ---------- Section renderers shared by Finder / standalone apps ----------
 const Sections = {
-  about: () => `
+  about: () => `<div class="about-page">
     <div class="about-hero">
       <div class="avatar">${avatarHTML()}</div>
       <div>
@@ -34,11 +34,11 @@ const Sections = {
         <div style="margin-top:6px">${esc(C.tagline)}</div>
       </div>
     </div>
-    ${C.about.map((p) => `<p style="margin-bottom:10px;line-height:1.6">${esc(p)}</p>`).join("")}
+    ${C.about.map((p) => `<p>${esc(p)}</p>`).join("")}
     <h2>Skills</h2>
     <div>${C.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>
     <h2>Find me</h2>
-    <div class="socials">${C.socials.map((s) => `<a class="social" href="${esc(s.url)}" target="_blank" rel="noopener">${brandSVG(s.brand) || s.icon}<span>${esc(s.label)}</span></a>`).join("")}</div>`,
+    <div class="socials">${C.socials.map((s) => `<a class="social" href="${esc(s.url)}" target="_blank" rel="noopener">${brandSVG(s.brand) || s.icon}<span>${esc(s.label)}</span></a>`).join("")}</div></div>`,
 
   projects: () => `
     <h1>Projects</h1><p class="muted" style="margin-bottom:16px">Things I've built and tested.</p>
@@ -88,7 +88,7 @@ const APPS = {
     },
   },
 
-  about: { name: "About Me", icon: "👤", bg: "linear-gradient(135deg,#dc143c,#003893)", w: 640, h: 560,
+  about: { name: "About Me", icon: "👤", bg: "linear-gradient(135deg,#dc143c,#003893)", w: 920, h: 560, fitContent: true,
     render(body) { body.innerHTML = `<div class="content">${Sections.about()}</div>`; } },
 
   projects: { name: "Projects", icon: "📁", bg: "linear-gradient(180deg,#7fd1ff,#3b9cf5)", w: 760, h: 540,

@@ -210,7 +210,10 @@ body.dark .window.inactive .titlebar .lights span { background: #4a4a4e !importa
 .fav .app-icon .brand { width: 30px; height: 30px; color: var(--win-fg); }
 
 /* About */
-.about-hero { display: flex; gap: 20px; align-items: center; margin-bottom: 18px; }
+.about-hero { display: flex; gap: 20px; align-items: center; margin-bottom: 14px; }
+.content:has(> .about-page) { padding-top: 20px; padding-bottom: 20px; }
+.about-page p { margin-bottom: 8px; line-height: 1.55; }
+.about-page h2 { margin: 16px 0 8px; }
 .about-hero .avatar { width: 92px; height: 92px; font-size: 34px; }
 
 /* Terminal */
