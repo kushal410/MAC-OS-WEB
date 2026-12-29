@@ -263,25 +263,81 @@ const APPS = {
   },
 
   calculator: {
-    name: "Calculator", icon: "🧮", bg: "linear-gradient(180deg,#5a5a5e,#2c2c2e)", w: 300, h: 470, fixed: true,
+    name: "Calculator", icon: "🧮", bg: "linear-gradient(180deg,#5a5a5e,#2c2c2e)", w: 320, h: 540, fixed: true,
     render(body) {
-      const keys = [["AC", "fn"], ["±", "fn"], ["%", "fn"], ["÷", "op"], ["7"], ["8"], ["9"], ["×", "op"], ["4"], ["5"], ["6"], ["−", "op"], ["1"], ["2"], ["3"], ["+", "op"], ["0", "zero"], ["."], ["=", "op"]];
-      body.innerHTML = `<div class="calc"><div class="calc-display">0</div><div class="calc-keys">${keys.map(([k, c = ""]) => `<button class="${c}">${k}</button>`).join("")}</div></div>`;
-      const disp = body.querySelector(".calc-display");
-      let cur = "0", prev = null, op = null, fresh = false;
-      const calc = (a, b, o) => ({ "+": a + b, "−": a - b, "×": a * b, "÷": b === 0 ? NaN : a / b }[o]);
-      const fmt = (n) => (isNaN(n) ? "Error" : String(+n.toPrecision(10)));
-      body.querySelectorAll("button").forEach((b) => (b.onclick = () => {
-        const k = b.textContent;
-        if (/[0-9]/.test(k)) { cur = fresh || cur === "0" ? k : cur + k; fresh = false; }
-        else if (k === ".") { if (fresh) { cur = "0"; fresh = false; } if (!cur.includes(".")) cur += "."; }
-        else if (k === "AC") { cur = "0"; prev = op = null; }
-        else if (k === "±") cur = fmt(-cur);
-        else if (k === "%") cur = fmt(cur / 100);
-        else if (k === "=") { if (op) { cur = fmt(calc(+prev, +cur, op)); op = null; fresh = true; } }
-        else { if (op && !fresh) cur = fmt(calc(+prev, +cur, op)); prev = cur; op = k; fresh = true; }
-        disp.textContent = cur;
-      }));
+      const keys = [["AC", "fn"], ["±", "fn"], ["%", "fn"], ["÷", "op"], ["7"], ["8"], ["9"], ["×", "op"], ["4"], ["5"], ["6"], ["−", "op"], ["1"], ["2"], ["3"], ["+", "op"], ["0", "zero"], ["."], ["=", "op eq"]];
+      body.innerHTML = `<div class="calc" tabindex="0"><div class="calc-screen"><div class="calc-expr"></div><div class="calc-display">0</div></div>
+        <div class="calc-keys">${keys.map(([k, c = ""]) => `<button class="${c}" data-k="${k}">${k}</button>`).join("")}</div></div>`;
+      const root = body.querySelector(".calc"), disp = body.querySelector(".calc-display"), expr = body.querySelector(".calc-expr");
+      const acBtn = body.querySelector('[data-k="AC"]');
+      const MAX_DIGITS = 12;
+      let cur = "0", prev = null, op = null, fresh = false, error = false;
+      const calc = (x, y, o) => ({ "+": x + y, "−": x - y, "×": x * y, "÷": y === 0 ? NaN : x / y }[o]);
+      // Results: up to 12 significant digits, exponent form when too big or too small
+      const fmt = (n) => {
+        if (!isFinite(n)) return "Error";
+        const abs = Math.abs(n);
+        if (abs !== 0 && (abs >= 1e12 || abs < 1e-9)) return n.toExponential(6).replace(/\.?0+e/, "e").replace("e+", "e");
+        return String(+n.toPrecision(MAX_DIGITS));
+      };
+      // Display: group the integer part with commas, keep a typed trailing "." or zeros
+      const pretty = (str) => {
+        if (str === "Error" || /e/.test(str)) return str;
+        const neg = str.startsWith("-"), [int, dec] = str.replace("-", "").split(".");
+        return (neg ? "-" : "") + Number(int).toLocaleString("en-US") + (dec !== undefined ? "." + dec : "");
+      };
+      // Shrink the font until the number fits the display width
+      const fit = () => {
+        let size = 56;
+        disp.style.fontSize = size + "px";
+        while (disp.scrollWidth > disp.clientWidth && size > 20) disp.style.fontSize = --size + "px";
+      };
+      const render = () => {
+        disp.textContent = pretty(cur);
+        expr.textContent = op ? `${pretty(prev)} ${op}` : "";
+        acBtn.textContent = cur !== "0" && !fresh ? "C" : "AC";
+        body.querySelectorAll(".op").forEach((b) => b.classList.toggle("active", fresh && b.dataset.k === op));
+        fit();
+      };
+      const press = (k) => {
+        if (error && k !== "AC" && k !== "C") { cur = "0"; prev = op = null; error = false; }
+        const digits = cur.replace(/[-.]/g, "").length;
+        if (/^[0-9]$/.test(k)) {
+          if (fresh || cur === "0") { cur = k; fresh = false; }
+          else if (cur === "-0") cur = "-" + k;
+          else if (digits < MAX_DIGITS) cur += k;
+        } else if (k === ".") {
+          if (fresh) { cur = "0"; fresh = false; }
+          if (!cur.includes(".") && digits < MAX_DIGITS) cur += ".";
+        } else if (k === "AC" || k === "C") {
+          if (k === "C" && cur !== "0") cur = "0"; else { cur = "0"; prev = op = null; }
+          fresh = false;
+        } else if (k === "⌫") {
+          if (!fresh) cur = cur.length > 1 && cur !== "-0" ? cur.slice(0, -1).replace(/^-$/, "0") : "0";
+        } else if (k === "±") {
+          cur = cur.startsWith("-") ? cur.slice(1) : cur === "0" ? "-0" : "-" + cur;
+        } else if (k === "%") {
+          cur = fmt(+cur / 100); fresh = true;
+        } else if (k === "=") {
+          if (op) { cur = fmt(calc(+prev, +cur, op)); prev = op = null; fresh = true; }
+        } else {
+          if (op && !fresh) cur = fmt(calc(+prev, +cur, op));
+          prev = cur; op = k; fresh = true;
+        }
+        if (cur === "Error") error = true;
+        render();
+      };
+      body.querySelectorAll(".calc-keys button").forEach((b) => (b.onclick = () => { press(b.textContent); root.focus(); }));
+      const keymap = { "/": "÷", "*": "×", "x": "×", "-": "−", "+": "+", "=": "=", "Enter": "=", "%": "%", ".": ".", ",": ".", "Backspace": "⌫", "Escape": "AC", "Delete": "AC" };
+      root.addEventListener("keydown", (e) => {
+        const k = /^[0-9]$/.test(e.key) ? e.key : keymap[e.key];
+        if (!k) return;
+        e.preventDefault(); press(k === "AC" ? acBtn.textContent : k);
+        const btn = body.querySelector(`[data-k="${k === "⌫" ? "AC" : k}"]`);
+        if (btn && k !== "⌫") { btn.classList.add("pressed"); setTimeout(() => btn.classList.remove("pressed"), 120); }
+      });
+      render();
+      setTimeout(() => root.focus(), 50);
     },
   },
 
@@ -306,11 +362,11 @@ const APPS = {
   mail: {
     name: "Contact", icon: "✉️", bg: "linear-gradient(180deg,#6cc4ff,#1a7cf5)", w: 560, h: 540,
     render(body) {
-      body.innerHTML = `<div class="content"><h1>Get in touch</h1><p class="muted">Say namaste 👋 This opens your email app with the message ready.</p>
+      body.innerHTML = `<div class="content"><h1>Get in touch</h1><p class="muted">Namaste 👋 Feel free to reach out, I'd love to hear from you.</p>
         <form class="form"><label>Your name</label><input name="n" required><label>Subject</label><input name="s" required>
-        <label>Message</label><textarea name="m" required></textarea><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Send ✈️</button>
+        <label>Message</label><textarea name="m" required></textarea><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Send message</button>
         ${C.socials.map((s) => `<a class="btn ghost social-btn" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.label)}">${brandSVG(s.brand) || s.icon}</a>`).join("")}</div></form>
-        <p class="muted" style="margin-top:16px">📧 ${esc(C.email)}${C.phone ? " · 📞 " + esc(C.phone) : ""}</p></div>`;
+        <p class="muted" style="margin-top:16px"><a href="mailto:${esc(C.email)}">${esc(C.email)}</a>${C.phone ? ` · <a href="tel:${esc(C.phone.replace(/\s/g, ""))}">${esc(C.phone)}</a>` : ""}</p></div>`;
       body.querySelector("form").onsubmit = (e) => {
         e.preventDefault(); const f = e.target;
         location.href = `mailto:${C.email}?subject=${encodeURIComponent(f.s.value)}&body=${encodeURIComponent(f.m.value + "\n\n— " + f.n.value)}`;
