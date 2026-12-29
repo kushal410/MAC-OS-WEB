@@ -40,7 +40,7 @@ window.CONFIG = {
   ],
 
   socials: [ // TODO: fill in your real links
-    { label: "GitHub", icon: "🐙", url: "https://github.com/" },
+    { label: "GitHub", icon: "🐙", url: "https://github.com/kushal410" },
     { label: "LinkedIn", icon: "💼", url: "https://www.linkedin.com/" },
     { label: "Instagram", icon: "📸", url: "https://www.instagram.com/" },
     { label: "X / Twitter", icon: "🐦", url: "https://x.com/" },
