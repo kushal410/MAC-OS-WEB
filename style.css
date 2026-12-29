@@ -110,7 +110,7 @@ button.mb-item:hover, button.mb-item.active { background: var(--hover); backgrou
 
 #workspace { position: absolute; top: 28px; left: 0; right: 0; bottom: 0; }
 
-#desktop-icons { position: absolute; top: 14px; right: 14px; display: flex; flex-direction: column; flex-wrap: wrap-reverse; gap: 8px; max-height: calc(100% - 110px); }
+#desktop-icons { position: absolute; top: 10px; right: 14px; display: flex; flex-direction: column; flex-wrap: wrap-reverse; gap: 2px; max-height: calc(100% - 110px); }
 .d-icon { width: 86px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 6px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); font-size: 12px; text-align: center; }
 .d-icon .ic { font-size: 40px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
 .d-icon.selected { background: rgba(255,255,255,.2); }
@@ -149,7 +149,7 @@ body.dark .dock-item .dot { background: rgba(255,255,255,.85); }
 .dock-item .app-icon { font-size: calc(var(--s, 56px) * .58); }
 .app-icon.svg { background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.28)); }
 .app-icon.svg svg { width: 100%; height: 100%; display: block; }
-.d-icon .ic svg { width: 64px; height: 64px; display: block; }
+.d-icon .ic svg { width: 56px; height: 56px; display: block; }
 
 /* ---------- Windows ---------- */
 .window {
@@ -360,17 +360,17 @@ body.dark .ch-tile-ic { background: #303134; }
 .forecast > div { background: rgba(255,255,255,.18); border-radius: 12px; padding: 10px 4px; font-size: 13px; }
 
 /* QA Automation folder */
-.qa-folder { padding: 20px 24px 22px; }
+.qa-folder { padding: 14px 22px 14px; }
 .qa-head h1 { font-size: 24px; margin-bottom: 2px; }
-.qa-head p { font-size: 13px; margin-bottom: 16px; }
-.qa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 12px; }
-.qa-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border-radius: 10px; cursor: pointer; text-align: center; }
+.qa-head p { font-size: 13px; margin-bottom: 10px; }
+.qa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 10px 8px; }
+.qa-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; cursor: pointer; text-align: center; }
 .qa-item:hover { background: var(--hover); }
 .qa-item:focus-visible { outline: 2px solid var(--accent); }
 .qa-thumb { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.25), 0 0 0 .5px rgba(0,0,0,.2); }
 .qa-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .qa-gif { position: absolute; right: 6px; bottom: 6px; font-size: 10px; font-weight: 700; letter-spacing: .5px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; }
-.qa-name { font-size: 12px; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; }
+.qa-name { font-size: 11.5px; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; }
 .qa-tag { font-size: 11px; }
 .qa-look { position: absolute; inset: 0; z-index: 6; display: flex; gap: 18px; padding: 16px; background: rgba(20,20,24,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); outline: none; }
 .qa-look-media { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }

@@ -682,7 +682,7 @@ const APPS = {
   },
 
   qa: {
-    name: "QA Automation", icon: "📁", bg: "linear-gradient(180deg,#7fd1ff,#3b9cf5)", w: 960, h: 600, fitContent: true,
+    name: "QA Automation", icon: "📁", bg: "linear-gradient(180deg,#7fd1ff,#3b9cf5)", w: 1180, h: 600, fitContent: true,
     render(body) {
       const posts = C.qaPosts || [];
       body.innerHTML = `<div class="qa-folder">
@@ -761,4 +761,5 @@ const APPS = {
 for (const id in APPS) APPS[id].svg = ICONS[id];
 
 const DOCK = ["finder", "about", "projects", "safari", "mail", "notes", "terminal", "photos", "music", "weather", "calculator", "snake", "kite", "yatra", "settings", "|", "trash"];
-const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["snake", "🐍", "Snake"], ["kite", "🪁", "Kite Rush"], ["yatra", "🏍️", "Yatra"], ["qa", "📁", "QA Automation"]];
+// Desktop icons, top to bottom (then the next column)
+const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["qa", "📁", "QA Automation"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["yatra", "🏍️", "Yatra"], ["snake", "🐍", "Snake"], ["kite", "🪁", "Kite Rush"]];
