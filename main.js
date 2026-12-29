@@ -299,7 +299,7 @@ function renderSpot(q) {
     { label: "Lock Screen", sub: "Action", app: { icon: "🔒", bg: "var(--card)" }, run: () => OS.lock() },
   ];
   spotItems = q ? [...apps, ...projects, ...extras].filter((i) => i.label.toLowerCase().includes(q)) : [];
-  if (q && !spotItems.length) spotItems = [{ label: `Search the web for “${q}”`, sub: "Browser", app: APPS.safari, run: () => window.open("https://www.bing.com/search?q=" + encodeURIComponent(q), "_blank", "noopener") }];
+  if (q && !spotItems.length) spotItems = [{ label: `Search the web for “${q}”`, sub: "Browser", app: APPS.safari, run: () => window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank", "noopener") }];
   spotSel = 0;
   drawSpot();
 }

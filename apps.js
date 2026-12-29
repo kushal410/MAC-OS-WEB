@@ -167,19 +167,20 @@ const APPS = {
     name: "Browser", icon: "🧭", bg: "linear-gradient(180deg,#e9f6ff,#5ab0ff)", w: 900, h: 600,
     render(body) {
       const favs = [
-        ["Wikipedia", "📚", "https://en.m.wikipedia.org/wiki/Kathmandu"],
-        ["OpenStreetMap", "🗺️", "https://www.openstreetmap.org/export/embed.html?bbox=85.28%2C27.68%2C85.37%2C27.75&layer=mapnik"],
-        ["Bing", "🔎", "https://www.bing.com"],
+        ["Google", brandSVG("google"), "https://www.google.com/webhp?igu=1"],
+        ["Wikipedia", brandSVG("wikipedia"), "https://en.m.wikipedia.org/wiki/Kathmandu"],
+        ["OpenStreetMap", brandSVG("openstreetmap"), "https://www.openstreetmap.org/export/embed.html?bbox=85.28%2C27.68%2C85.37%2C27.75&layer=mapnik"],
         ...C.socials.map((s) => [s.label, brandSVG(s.brand) || s.icon, s.url]),
       ];
       body.innerHTML = `<div class="safari"><div class="safari-bar"><button class="btn ghost" data-a="home">⌂</button><input placeholder="Search or enter website name"></div>
-        <div class="safari-home"><h1>Favourites</h1><p class="muted">Some sites block being shown inside a frame — those open in a new tab.</p>
+        <div class="safari-home"><h1>Favourites</h1><p class="muted">Some sites can't be shown inside this window, so they open in a new tab.</p>
         <div class="fav-grid">${favs.map(([n, i, u]) => `<button class="fav" data-u="${esc(u)}"><div class="app-icon" style="background:var(--card)">${i}</div>${esc(n)}</button>`).join("")}</div></div>
         <iframe class="hidden" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>`;
       const input = body.querySelector("input"), frame = body.querySelector("iframe"), home = body.querySelector(".safari-home");
-      const embeddable = /wikipedia\.org|openstreetmap\.org|bing\.com/;
+      // Sites that allow being shown in a frame (Google only via its igu=1 embed pages)
+      const embeddable = /wikipedia\.org|openstreetmap\.org|google\.com\/(webhp|search)\?igu=1/;
       const go = (u) => {
-        if (!/^https?:\/\//.test(u)) u = u.includes(".") && !u.includes(" ") ? "https://" + u : "https://www.bing.com/search?q=" + encodeURIComponent(u);
+        if (!/^https?:\/\//.test(u)) u = u.includes(".") && !u.includes(" ") ? "https://" + u : "https://www.google.com/search?igu=1&q=" + encodeURIComponent(u);
         input.value = u;
         if (!embeddable.test(u)) { window.open(u, "_blank", "noopener"); return; }
         home.classList.add("hidden"); frame.classList.remove("hidden"); frame.src = u;
