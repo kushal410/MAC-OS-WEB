@@ -531,6 +531,29 @@ const APPS = {
     },
   },
 
+  yatra: {
+    name: "Yatra: Kathmandu", icon: "🏍️", bg: "linear-gradient(180deg,#f2a93b,#b4541b)", w: 640, h: 520, fitContent: true,
+    render(body) {
+      // The game's site forbids being framed (frame-ancestors 'self'), so it opens in its own
+      // screen-sized window instead of inside this one.
+      const URL_ = "https://yatrakathmandu.com/";
+      body.innerHTML = `<div class="game-launch">
+        <div class="gl-hero"><img src="https://yatrakathmandu.com/share.jpg?v=2" alt="Yatra: Kathmandu, a motorcycle ride past Swayambhu" onerror="this.remove()"></div>
+        <div class="gl-info">
+          <h1>Yatra: Kathmandu</h1>
+          <p class="muted">Ride a Bullet motorbike through the real streets of Kathmandu: Boudha, Swayambhu, Pashupatinath, Thamel and Asan. A Nepali bike game, free in your browser.</p>
+          <div class="gl-actions"><button class="btn gl-play">▶&nbsp; Play full screen</button><a class="gl-tab" href="${URL_}" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+          <p class="gl-note muted">Opens in its own window. Use the game's full-screen button or press F11 / Ctrl+Cmd+F for true full screen.</p>
+        </div></div>`;
+      body.querySelector(".gl-play").onclick = () => {
+        const w = screen.availWidth, h = screen.availHeight;
+        const win = window.open(URL_, "yatra-kathmandu", `popup,width=${w},height=${h},left=0,top=0`);
+        if (!win) window.open(URL_, "_blank", "noopener"); // popup blocked: fall back to a tab
+        else win.focus();
+      };
+    },
+  },
+
   settings: {
     name: "System Settings", icon: "⚙️", bg: "linear-gradient(180deg,#a0a4ab,#5d6168)", w: 640, h: 500,
     render(body) {
@@ -559,5 +582,5 @@ const APPS = {
 
 for (const id in APPS) APPS[id].svg = ICONS[id];
 
-const DOCK = ["finder", "about", "projects", "safari", "mail", "notes", "terminal", "photos", "music", "weather", "calculator", "snake", "kite", "settings", "|", "trash"];
-const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["snake", "🐍", "Snake"], ["kite", "🪁", "Kite Rush"]];
+const DOCK = ["finder", "about", "projects", "safari", "mail", "notes", "terminal", "photos", "music", "weather", "calculator", "snake", "kite", "yatra", "settings", "|", "trash"];
+const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["snake", "🐍", "Snake"], ["kite", "🪁", "Kite Rush"], ["yatra", "🏍️", "Yatra"]];

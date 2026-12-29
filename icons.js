@@ -77,6 +77,10 @@ const ICONS = {
      <line x1="54" y1="18" x2="54" y2="70" stroke="#fff" stroke-width="1.2" opacity=".7"/><line x1="34" y1="44" x2="74" y2="44" stroke="#fff" stroke-width="1.2" opacity=".7"/></g>
      <path d="M57 70 L52 76 L58 80 L53 86" stroke="#dc143c" stroke-width="2.5" fill="none" stroke-linecap="round"/>`),
 
+  yatra: svg(lg("yaA", "#f6b24a", "#a9471a") + `<clipPath id="yaC"><rect x="8" y="8" width="84" height="84" rx="19"/></clipPath>`,
+    sq("url(#yaA)") + `<text x="50" y="62" font-size="38" text-anchor="middle">🏍️</text>
+     <image href="assets/icons/yatra.png" x="8" y="8" width="84" height="84" clip-path="url(#yaC)" preserveAspectRatio="xMidYMid slice"/>`),
+
   settings: svg(lg("seA", "#a7abb3", "#61656d") + lg("seB", "#e9ebee", "#b3b7be"),
     sq("url(#seA)") + `<g transform="translate(50 50)"><g fill="url(#seB)">${Array.from({ length: 12 }, (_, i) => `<rect x="-4" y="-34" width="8" height="12" rx="2" transform="rotate(${i * 30})"/>`).join("")}</g>
      <circle r="25" fill="url(#seB)"/><circle r="16" fill="#6d7179"/><circle r="9" fill="url(#seB)"/></g>`),
