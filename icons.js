@@ -109,9 +109,19 @@ const BRANDS = {
   ] },
   web: { fill: "none", stroke: "#0a84ff", d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2c2.8 2.9 4 6.2 4 10s-1.2 7.1-4 10M12 2c-2.8 2.9-4 6.2-4 10s1.2 7.1 4 10" },
 };
+let brandSeq = 0;
 const brandSVG = (key) => {
   const b = BRANDS[key];
   if (!b) return "";
+  // Gradient ids must be unique per copy: a copy inside a hidden tab would otherwise
+  // "own" the id and every other copy would paint nothing.
+  if (b.defs) {
+    const uid = `${key}G${++brandSeq}`;
+    return brandSVG.raw({ ...b, defs: b.defs.replace(/igGrad/g, uid), fill: b.fill.replace(/igGrad/g, uid) });
+  }
+  return brandSVG.raw(b);
+};
+brandSVG.raw = (b) => {
   const paint = b.stroke ? `fill="none" stroke="${b.stroke}" stroke-width="1.8" stroke-linecap="round"` : `fill="${b.fill}"`;
   const shapes = b.paths ? b.paths.map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`).join("") : `<path d="${b.d}" ${paint}/>`;
   return `<svg class="brand" viewBox="${b.viewBox || "0 0 24 24"}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${b.defs ? `<defs>${b.defs}</defs>` : ""}${shapes}</svg>`;

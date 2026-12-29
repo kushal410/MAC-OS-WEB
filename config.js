@@ -67,15 +67,15 @@ window.CONFIG = {
     { title: "Bachelor of Software Engineering", org: "NCIT, Pokhara University · Balkumari", period: "2023", detail: "Majors: Cloud Computing, Network Security" },
   ],
 
-  projects: [
-    { name: "Hotstone London Loyalty App", emoji: "🏨", desc: "End-to-end testing of sign-up/login, profiles, rewards/points logic, offers and redemption. Core journeys automated with Appium (Python) in CI.", tags: ["iOS & Android", "Appium", "2026"], url: "" },
-    { name: "Rai Japanese Restaurant Loyalty App", emoji: "🍣", desc: "Functional and regression testing across devices — user flows, performance and edge cases, plus API checks on auth and loyalty endpoints.", tags: ["iOS & Android", "API", "2025"], url: "" },
-    { name: "2Klips Dating App", emoji: "💬", desc: "Manual and automated testing (Appium & Selenium) of core workflows and authentication, with regression and defect tracking.", tags: ["Cross-platform", "Appium", "Selenium", "2025"], url: "" },
-    { name: "Government eSifarish System", emoji: "🏛️", desc: "End-to-end functional, integration and basic security testing, with defect tracking and verification across releases.", tags: ["Public sector", "Security"], url: "" },
-    { name: "Know Your Body (KYB) Website", emoji: "🩺", desc: "Functional, cross-browser and accessibility-focused testing; verified interactive tools and UX issues.", tags: ["Web", "Accessibility"], url: "" },
-    { name: "YUWA — Youth Engagement Platform", emoji: "🤝", desc: "Usability, workflow and performance-oriented testing, with bug documentation and regression checks.", tags: ["Web", "Usability"], url: "" },
+  projects: [ // logo: images from niraulakushal.com.np/images (emoji is the fallback)
+    { name: "Hotstone London Loyalty App", logo: "assets/projects/hotstone-loyalty.png", emoji: "🏨", desc: "End-to-end testing of sign-up/login, profiles, rewards/points logic, offers and redemption. Core journeys automated with Appium (Python) in CI.", tags: ["iOS & Android", "Appium", "2026"], url: "" },
+    { name: "Rai Japanese Restaurant Loyalty App", logo: "assets/projects/rai-loyalty.png", emoji: "🍣", desc: "Functional and regression testing across devices, covering user flows, performance and edge cases, plus API checks on auth and loyalty endpoints.", tags: ["iOS & Android", "API", "2025"], url: "" },
+    { name: "2Klips Dating App", logo: "assets/projects/2klips.svg", emoji: "💬", desc: "Manual and automated testing (Appium & Selenium) of core workflows and authentication, with regression and defect tracking.", tags: ["Cross-platform", "Appium", "Selenium", "2025"], url: "" },
+    { name: "Government eSifarish System", logo: "assets/projects/eshifarish.png", emoji: "🏛️", desc: "End-to-end functional, integration and basic security testing, with defect tracking and verification across releases.", tags: ["Public sector", "Security"], url: "" },
+    { name: "Know Your Body (KYB) Website", logo: "assets/projects/know-your-body-nepal.png", emoji: "🩺", desc: "Functional, cross-browser and accessibility-focused testing; verified interactive tools and UX issues.", tags: ["Web", "Accessibility"], url: "" },
+    { name: "YUWA: Youth Engagement Platform", logo: "assets/projects/yuwa.png", emoji: "🤝", desc: "Usability, workflow and performance-oriented testing, with bug documentation and regression checks.", tags: ["Web", "Usability"], url: "" },
     { name: "Online Voting System", emoji: "🗳️", desc: "Functional, security and regression testing; verified vote integrity and correct processing logic.", tags: ["Web", "Security", "2022"], url: "" },
-    { name: "KUSHAL ViP MAC", emoji: "💻", desc: "This site — a macOS-style desktop portfolio that runs in the browser, with apps, games and live Kathmandu weather.", tags: ["HTML", "CSS", "JavaScript"], url: "https://github.com/kushal410/MAC-OS-WEB" },
+    { name: "KUSHAL ViP MAC", emoji: "💻", desc: "This site: a macOS-style desktop portfolio that runs in the browser, with apps, games and live Kathmandu weather.", tags: ["HTML", "CSS", "JavaScript"], url: "https://github.com/kushal410/MAC-OS-WEB" },
   ],
 
   socials: [ // your profile links

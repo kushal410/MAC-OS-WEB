@@ -40,17 +40,15 @@ const Sections = {
     <h2>Find me</h2>
     <div class="socials">${C.socials.map((s) => `<a class="social" href="${esc(s.url)}" target="_blank" rel="noopener">${brandSVG(s.brand) || s.icon}<span>${esc(s.label)}</span></a>`).join("")}</div></div>`,
 
-  projects: () => `
-    <h1>Projects</h1><p class="muted" style="margin-bottom:16px">Things I've built and tested.</p>
-    <div class="grid">${C.projects.map((p) => `
-      <div class="card">
-        <div style="font-size:32px">${p.emoji}</div>
-        <h3 style="margin:8px 0 4px">${esc(p.name)}</h3>
-        <p class="muted" style="font-size:13px;line-height:1.5;margin-bottom:10px">${esc(p.desc)}</p>
-        <div>${p.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
-        ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}
+  projects: () => `<div class="projects-page">
+    <h1>Projects</h1><p class="muted">Things I've built and tested.</p>
+    <div class="proj-grid">${C.projects.map((p) => `
+      <div class="proj-card">
+        <div class="proj-head"><span class="proj-ic ${p.logo ? "has-logo" : ""}">${p.logo ? `<img src="${esc(p.logo)}" alt="" loading="lazy">` : p.emoji}</span><h3>${esc(p.name)}</h3></div>
+        <p>${esc(p.desc)}</p>
+        <div class="proj-tags">${p.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}${p.url ? `<a class="proj-link" href="${esc(p.url)}" target="_blank" rel="noopener">Open ↗</a>` : ""}</div>
       </div>`).join("")}
-    </div>`,
+    </div></div>`,
 
   resume: () => `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
@@ -91,7 +89,7 @@ const APPS = {
   about: { name: "About Me", icon: "👤", bg: "linear-gradient(135deg,#dc143c,#003893)", w: 920, h: 560, fitContent: true,
     render(body) { body.innerHTML = `<div class="content">${Sections.about()}</div>`; } },
 
-  projects: { name: "Projects", icon: "📁", bg: "linear-gradient(180deg,#7fd1ff,#3b9cf5)", w: 760, h: 540,
+  projects: { name: "Projects", icon: "📁", bg: "linear-gradient(180deg,#7fd1ff,#3b9cf5)", w: 1100, h: 560, fitContent: true,
     render(body) { body.innerHTML = `<div class="content">${Sections.projects()}</div>`; } },
 
   resume: { name: "Resume", icon: "📄", bg: "linear-gradient(180deg,#fff,#dfe3ea)", w: 680, h: 600,
@@ -164,30 +162,158 @@ const APPS = {
   },
 
   safari: {
-    name: "Browser", icon: "🧭", bg: "linear-gradient(180deg,#e9f6ff,#5ab0ff)", w: 900, h: 600,
+    name: "Browser", icon: "🧭", bg: "linear-gradient(180deg,#e9f6ff,#5ab0ff)", w: 1000, h: 640,
     render(body) {
-      const favs = [
-        ["Google", brandSVG("google"), "https://www.google.com/webhp?igu=1"],
-        ["Wikipedia", brandSVG("wikipedia"), "https://en.m.wikipedia.org/wiki/Kathmandu"],
-        ["OpenStreetMap", brandSVG("openstreetmap"), "https://www.openstreetmap.org/export/embed.html?bbox=85.28%2C27.68%2C85.37%2C27.75&layer=mapnik"],
-        ...C.socials.map((s) => [s.label, brandSVG(s.brand) || s.icon, s.url]),
+      const GOOGLE_HOME = "https://www.google.com/webhp?igu=1";
+      const shortcuts = [
+        ["Google", "google", GOOGLE_HOME],
+        ["Wikipedia", "wikipedia", "https://en.m.wikipedia.org/wiki/Kathmandu"],
+        ["OpenStreetMap", "openstreetmap", "https://www.openstreetmap.org/export/embed.html?bbox=85.28%2C27.68%2C85.37%2C27.75&layer=mapnik"],
+        ...C.socials.map((s) => [s.label, s.brand, s.url]),
       ];
-      body.innerHTML = `<div class="safari"><div class="safari-bar"><button class="btn ghost" data-a="home">⌂</button><input placeholder="Search or enter website name"></div>
-        <div class="safari-home"><h1>Favourites</h1><p class="muted">Some sites can't be shown inside this window, so they open in a new tab.</p>
-        <div class="fav-grid">${favs.map(([n, i, u]) => `<button class="fav" data-u="${esc(u)}"><div class="app-icon" style="background:var(--card)">${i}</div>${esc(n)}</button>`).join("")}</div></div>
-        <iframe class="hidden" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe></div>`;
-      const input = body.querySelector("input"), frame = body.querySelector("iframe"), home = body.querySelector(".safari-home");
-      // Sites that allow being shown in a frame (Google only via its igu=1 embed pages)
-      const embeddable = /wikipedia\.org|openstreetmap\.org|google\.com\/(webhp|search)\?igu=1/;
-      const go = (u) => {
-        if (!/^https?:\/\//.test(u)) u = u.includes(".") && !u.includes(" ") ? "https://" + u : "https://www.google.com/search?igu=1&q=" + encodeURIComponent(u);
-        input.value = u;
-        if (!embeddable.test(u)) { window.open(u, "_blank", "noopener"); return; }
-        home.classList.add("hidden"); frame.classList.remove("hidden"); frame.src = u;
+      // Most sites refuse to be framed; only these work inside a tab (Google via its igu=1 pages).
+      const embeddable = /^https:\/\/([a-z]+\.)?(m\.)?wikipedia\.org\/|^https:\/\/www\.openstreetmap\.org\/|^https:\/\/www\.google\.com\/(webhp|search)\?igu=1/;
+      const ICON = {
+        back: '<svg viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        fwd: '<svg viewBox="0 0 20 20"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        reload: '<svg viewBox="0 0 20 20"><path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9M15.5 4v3.5H12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        home: '<svg viewBox="0 0 20 20"><path d="M3.5 9.5 10 4l6.5 5.5M5.5 8v7.5h3.5v-4h2v4h3.5V8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        lock: '<svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+        search: '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        close: '<svg viewBox="0 0 12 12"><path d="m3 3 6 6M9 3 3 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        plus: '<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        globe: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 8h12M8 2c1.8 1.7 2.6 3.7 2.6 6S9.8 12.3 8 14M8 2C6.2 3.7 5.4 5.7 5.4 8s.8 4.3 2.6 6" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>',
       };
-      body.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => go(b.dataset.u)));
-      input.onkeydown = (e) => e.key === "Enter" && input.value.trim() && go(input.value.trim());
-      body.querySelector('[data-a="home"]').onclick = () => { frame.classList.add("hidden"); frame.src = "about:blank"; home.classList.remove("hidden"); input.value = ""; };
+      const describe = (u) => {
+        if (!u) return { title: "New Tab", icon: ICON.globe };
+        try {
+          const url = new URL(u), host = url.hostname;
+          if (host === "www.google.com") {
+            const q = url.searchParams.get("q");
+            return { title: q ? `${q} - Google Search` : "Google", icon: brandSVG("google") };
+          }
+          if (host.endsWith("wikipedia.org")) {
+            const page = decodeURIComponent(url.pathname.split("/wiki/")[1] || "").replace(/_/g, " ");
+            return { title: page ? `${page} - Wikipedia` : "Wikipedia", icon: brandSVG("wikipedia") };
+          }
+          if (host.endsWith("openstreetmap.org")) return { title: "OpenStreetMap", icon: brandSVG("openstreetmap") };
+          return { title: host.replace(/^www\./, ""), icon: ICON.globe };
+        } catch { return { title: u, icon: ICON.globe }; }
+      };
+      const toURL = (text) => {
+        text = text.trim();
+        if (/^https?:\/\//i.test(text)) return text;
+        if (/^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(text)) return "https://" + text;
+        return "https://www.google.com/search?igu=1&q=" + encodeURIComponent(text);
+      };
+      // Hide Google's igu=1 embed flag from the address bar
+      const shown = (u) => (u ? u.replace("?igu=1&", "?").replace(/[?&]igu=1$/, "") : "");
+
+      body.innerHTML = `<div class="chrome">
+        <div class="ch-tabs"><div class="ch-tablist" role="tablist"></div><button class="ch-newtab" title="New tab">${ICON.plus}</button></div>
+        <div class="ch-toolbar">
+          <button class="ch-btn" data-a="back" title="Back">${ICON.back}</button>
+          <button class="ch-btn" data-a="fwd" title="Forward">${ICON.fwd}</button>
+          <button class="ch-btn" data-a="reload" title="Reload">${ICON.reload}</button>
+          <button class="ch-btn" data-a="home" title="Home">${ICON.home}</button>
+          <label class="ch-omni"><span class="ch-omni-icon"></span><input spellcheck="false" autocomplete="off" placeholder="Search Google or type a URL"></label>
+        </div>
+        <div class="ch-view"></div></div>`;
+      const $ = (s) => body.querySelector(s);
+      const tablist = $(".ch-tablist"), view = $(".ch-view"), omni = $(".ch-omni input"), omniIcon = $(".ch-omni-icon");
+      let tabs = [], active = null, seq = 0;
+
+      const ntpHTML = () => `<div class="ch-ntp">
+        <div class="ch-ntp-logo">${brandSVG("google")}<span>Google</span></div>
+        <form class="ch-ntp-search">${ICON.search}<input placeholder="Search Google or type a URL" spellcheck="false" autocomplete="off"></form>
+        <div class="ch-tiles">${shortcuts.map(([n, b, u]) => `<button class="ch-tile" data-u="${esc(u)}"><span class="ch-tile-ic">${brandSVG(b)}</span><span class="ch-tile-name">${esc(n)}</span></button>`).join("")}</div>
+        <p class="muted ch-note">Some sites can't be shown inside this window, so they open in a new browser tab.</p></div>`;
+
+      const newTab = (url = null) => {
+        const t = { id: ++seq, url: null, back: [], fwd: [] };
+        t.pane = document.createElement("div"); t.pane.className = "ch-pane";
+        t.ntp = document.createElement("div"); t.ntp.innerHTML = ntpHTML(); t.ntp = t.ntp.firstElementChild;
+        t.frame = document.createElement("iframe");
+        t.frame.setAttribute("referrerpolicy", "no-referrer");
+        t.frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
+        t.frame.className = "hidden";
+        t.pane.append(t.ntp, t.frame); view.appendChild(t.pane);
+        t.ntp.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => navigate(t, b.dataset.u)));
+        t.ntp.querySelector("form").onsubmit = (e) => { e.preventDefault(); const v = e.target.querySelector("input").value; if (v.trim()) navigate(t, toURL(v)); };
+        tabs.push(t); select(t);
+        if (url) navigate(t, url);
+        else setTimeout(() => t.ntp.querySelector("input").focus(), 30);
+        return t;
+      };
+      const show = (t, url) => {
+        t.url = url;
+        t.ntp.classList.toggle("hidden", !!url);
+        t.frame.classList.toggle("hidden", !url);
+        if (url) { t.frame.src = url; t.loading = true; } else t.frame.src = "about:blank";
+        draw();
+      };
+      const navigate = (t, url) => {
+        if (url && !embeddable.test(url)) {
+          window.open(url, "_blank", "noopener");
+          OS.notify("Opened in a new tab", `${describe(url).title} can't be shown inside this window.`, "🌐");
+          return;
+        }
+        if (url === t.url) return reload();
+        t.back.push(t.url); t.fwd = [];
+        show(t, url);
+      };
+      const select = (t) => { active = t; tabs.forEach((x) => x.pane.classList.toggle("hidden", x !== t)); draw(); };
+      const closeTab = (t) => {
+        const i = tabs.indexOf(t);
+        t.frame.src = "about:blank"; t.pane.remove(); tabs.splice(i, 1);
+        if (!tabs.length) return newTab();
+        if (active === t) select(tabs[Math.min(i, tabs.length - 1)]); else draw();
+      };
+      const reload = () => { if (active.url) { active.frame.src = active.url; active.loading = true; draw(); } };
+      const draw = () => {
+        tablist.innerHTML = tabs.map((t) => {
+          const d = describe(t.url);
+          return `<div class="ch-tab ${t === active ? "active" : ""}" data-id="${t.id}" role="tab" title="${esc(d.title)}">
+            <span class="ch-fav ${t.loading ? "loading" : ""}">${d.icon}</span><span class="ch-title">${esc(d.title)}</span>
+            <button class="ch-x" title="Close tab">${ICON.close}</button></div>`;
+        }).join("");
+        tablist.querySelectorAll(".ch-tab").forEach((el) => {
+          const t = tabs.find((x) => x.id === +el.dataset.id);
+          el.onclick = () => select(t);
+          el.onauxclick = (e) => e.button === 1 && closeTab(t);
+          el.querySelector(".ch-x").onclick = (e) => { e.stopPropagation(); closeTab(t); };
+        });
+        if (!active) return;
+        $('[data-a="back"]').disabled = !active.back.length;
+        $('[data-a="fwd"]').disabled = !active.fwd.length;
+        $('[data-a="reload"]').disabled = !active.url;
+        if (document.activeElement !== omni) omni.value = shown(active.url);
+        omniIcon.innerHTML = active.url ? ICON.lock : ICON.search;
+        omniIcon.title = active.url ? "Connection is secure" : "";
+      };
+
+      $('[data-a="back"]').onclick = () => { const t = active; if (!t.back.length) return; t.fwd.push(t.url); show(t, t.back.pop()); };
+      $('[data-a="fwd"]').onclick = () => { const t = active; if (!t.fwd.length) return; t.back.push(t.url); show(t, t.fwd.pop()); };
+      $('[data-a="reload"]').onclick = reload;
+      $('[data-a="home"]').onclick = () => navigate(active, null);
+      $(".ch-newtab").onclick = () => newTab();
+      omni.onfocus = () => { omni.value = shown(active.url); omni.select(); };
+      omni.onblur = () => draw();
+      omni.onkeydown = (e) => {
+        if (e.key === "Enter" && omni.value.trim()) { navigate(active, toURL(omni.value)); omni.blur(); }
+        if (e.key === "Escape") omni.blur();
+      };
+      view.addEventListener("load", (e) => {
+        const t = tabs.find((x) => x.frame === e.target);
+        if (t && t.loading) { t.loading = false; draw(); }
+      }, true);
+      body.addEventListener("keydown", (e) => {
+        const mod = e.metaKey || e.ctrlKey;
+        if (mod && e.key.toLowerCase() === "l") { e.preventDefault(); omni.focus(); }
+        if (e.altKey && e.key === "ArrowLeft") $('[data-a="back"]').click();
+        if (e.altKey && e.key === "ArrowRight") $('[data-a="fwd"]').click();
+      });
+      newTab();
     },
   },
 
