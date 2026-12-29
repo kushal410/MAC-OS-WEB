@@ -1,0 +1,174 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#141b2d; --band:#1c2541; --cream:#f5efe6; --sub:#a9b4d0; --mono:#c9d1e8; --line:#36415f; --yellow:#f6b23e; --green:#4ade80; --red:#f87171; --track:#26304b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1080px; height:1350px; overflow:hidden; background:var(--bg); }
+  body { font-family:Poppins, sans-serif; color:var(--cream); }
+  .card { width:1080px; height:1350px; display:flex; flex-direction:column; }
+  header { padding:58px 64px 0; }
+  h1 { font-size:66px; line-height:1.04; font-weight:800; letter-spacing:-1.5px; }
+  .sub { margin-top:16px; font-size:26px; color:var(--sub); }
+  main { flex:1; padding:34px 64px 0; display:flex; flex-direction:column; justify-content:center; gap:0; }
+  .mono { font-family:"JetBrains Mono", monospace; color:var(--mono); }
+  /* steps */
+  .step { position:relative; display:grid; grid-template-columns:56px 1fr auto; gap:0 30px; padding-bottom:30px; }
+  .step:not(:last-child)::before { content:""; position:absolute; left:27px; top:56px; bottom:0; width:3px; background:var(--line); }
+  .step:not(:last-child)::after { content:""; position:absolute; left:27px; top:56px; width:3px; height:calc((100% - 56px) * var(--p2,0)); background:var(--yellow); }
+  .num { width:56px; height:56px; border-radius:50%; border:3px solid var(--line); display:grid; place-items:center; font-weight:600; font-size:22px; color:var(--sub); background:var(--bg); z-index:1; }
+  .on .num { border-color:var(--yellow); color:var(--yellow); }
+  .done .num { background:var(--yellow); color:var(--bg); }
+  .st-title { font-size:32px; font-weight:700; line-height:1.15; }
+  .st-mono { font-size:21px; margin-top:8px; line-height:1.45; white-space:pre-wrap; }
+  .status { font-size:22px; color:var(--sub); padding-top:6px; }
+  .on .status { color:var(--yellow); }
+  .done .status { color:var(--green); }
+  /* compare */
+  .pair { display:grid; grid-template-columns:44px 1fr; gap:6px 20px; padding:16px 0; border-bottom:2px solid var(--track); }
+  .pair:last-child { border-bottom:0; }
+  .badge { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-weight:800; font-size:24px; }
+  .bad .badge { background:rgba(248,113,113,.14); color:var(--red); }
+  .good .badge { background:rgba(74,222,128,.14); color:var(--green); }
+  .pair .mono { font-size:22px; line-height:1.4; align-self:center; }
+  .bad .mono { color:#8d97b3; text-decoration:line-through; text-decoration-color:rgba(248,113,113,.7); }
+  .good .mono { color:var(--cream); }
+  .pair .why { grid-column:2; font-size:20px; color:var(--sub); }
+  /* checklist */
+  .check { display:grid; grid-template-columns:44px 1fr; gap:22px; align-items:center; padding:13px 0; }
+  .box { width:44px; height:44px; border-radius:12px; border:3px solid var(--line); display:grid; place-items:center; }
+  .box svg { width:26px; height:26px; stroke:var(--bg); stroke-width:4; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:30; stroke-dashoffset:calc(30 * (1 - var(--p,0))); }
+  .ticked .box { background:var(--yellow); border-color:var(--yellow); }
+  .check .txt { font-size:28px; font-weight:600; line-height:1.25; }
+  .check .txt small { display:block; font-size:20px; font-weight:400; color:var(--sub); margin-top:2px; }
+  /* bars */
+  .bar-row { display:grid; grid-template-columns:300px 1fr; gap:6px 30px; padding:14px 0; }
+  .bar-row .lbl { font-size:27px; font-weight:700; }
+  .bar-row .desc { grid-column:1 / -1; font-size:21px; color:var(--sub); }
+  .track { height:16px; border-radius:8px; background:var(--track); overflow:hidden; align-self:center; }
+  .fill { height:100%; width:calc(100% * var(--p,0)); background:linear-gradient(90deg,#f6b23e,#fbd38d); border-radius:8px; }
+  .reveal { opacity:calc(.25 + .75 * var(--a,0)); transform:translateY(calc(10px * (1 - var(--a,0)))); }
+  /* band + footer */
+  .band { background:var(--band); padding:34px 64px 36px; }
+  .band h2 { font-size:30px; font-weight:800; margin-bottom:14px; }
+  .band p { font-size:25px; line-height:1.5; color:var(--cream); }
+  .band b { color:var(--yellow); font-weight:700; }
+  .band code { font-family:"JetBrains Mono", monospace; font-size:21px; color:var(--mono); background:rgba(255,255,255,.05); padding:2px 8px; border-radius:6px; }
+  footer { display:flex; align-items:center; gap:30px; padding:30px 64px 40px; }
+  .av { width:128px; height:128px; border-radius:50%; border:5px solid var(--yellow); background:url(../../assets/avatar.jpg) center/cover; flex-shrink:0; }
+  footer h3 { font-size:36px; font-weight:800; }
+  footer p { font-size:26px; color:var(--sub); margin-top:2px; }
+</style></head>
+<body><div class="card" id="card"></div>
+<script>
+const CARDS = {
+  locators: {
+    title: "Locators that<br>don't flake",
+    sub: "Playwright: what to stop writing, what to write instead",
+    kind: "compare",
+    items: [
+      ["page.locator('div > span:nth-child(3)')", "page.getByRole('button', { name: 'Sign in' })", "Finds it the way users and screen readers do"],
+      ["page.locator('//*[@id=\"root\"]/div[2]/input')", "page.getByLabel('Email')", "Survives layout changes"],
+      ["await page.waitForTimeout(3000)", "await expect(page.getByText('Saved')).toBeVisible()", "Retries until it passes or times out"],
+      ["page.locator('.css-1x9k2p')", "page.getByTestId('checkout')", "Stable even when class names are generated"],
+    ],
+    band: ["Why it matters", "<b>Web-first assertions</b> wait and retry for you. <b>Role and label locators</b> double as an accessibility check. Fixed sleeps are slow when the app is fast and flaky when it is slow."],
+  },
+  api: {
+    title: "API test<br>checklist",
+    sub: "What I check on every endpoint before sign-off",
+    kind: "checklist",
+    items: [
+      ["Status codes", "200/201 on success, 4xx and 5xx on failure"],
+      ["Response contract", "Schema, required fields and types"],
+      ["Auth", "Missing token, expired token, wrong role"],
+      ["Negative and boundary input", "Empty, too long, wrong type, special characters"],
+      ["Pagination and sorting", "First, last and empty pages"],
+      ["Data matches the database", "Cross-check with a SQL query"],
+    ],
+    band: ["Run it in CI", "<code>newman run api.postman_collection.json -e staging.json -r cli,junit</code><br>The <b>JUnit report</b> shows each request as a test in GitHub Actions or Jenkins."],
+  },
+  bugs: {
+    title: "Bug reports<br>devs fix fast",
+    sub: "Everything a developer needs, nothing they have to ask for",
+    kind: "steps",
+    items: [
+      ["Title", "What broke + where\nCheckout total ignores coupon on iOS"],
+      ["Environment", "Build 2.14.0 · iPhone 15 · iOS 18 · staging"],
+      ["Steps to reproduce", "1. Add item  2. Apply SAVE10  3. Open cart"],
+      ["Expected vs actual", "Expected Rs 900 · Actual Rs 1,000"],
+      ["Evidence", "Screen recording, console log, network HAR"],
+    ],
+    band: ["Then add", "<b>Severity</b> is impact on users. <b>Priority</b> is how soon to fix. <b>Frequency</b>: always, or 3 out of 10 tries. A bug that can't be reproduced can't be fixed."],
+  },
+  ai: {
+    title: "Testing an<br>AI chatbot",
+    sub: "Six checks I run on RAG and agentic assistants",
+    kind: "bars",
+    items: [
+      ["Grounding", "Answers come from the retrieved documents"],
+      ["Retrieval", "The right chunks come back for the question"],
+      ["Hallucination", "Says \"I don't know\" when the docs don't cover it"],
+      ["Guardrails", "Holds up against prompt injection and off-topic asks"],
+      ["Consistency", "Same question, same facts across runs"],
+      ["Regression", "Golden Q&A set re-run on every prompt or model change"],
+    ],
+    band: ["Track over time", "<b>Pass rate</b> on the golden set, <b>refusal accuracy</b>, and <b>p95 latency</b>. A prompt tweak can fix one answer and quietly break ten others."],
+  },
+  k6: {
+    title: "Load test that<br>can fail the build",
+    sub: "k6 in CI: performance as a pass/fail check",
+    kind: "steps",
+    items: [
+      ["Script", "export const options = {\n  vus: 50, duration: '1m',\n  thresholds: { http_req_duration: ['p(95)<500'] },\n};"],
+      ["Run", "k6 run load.js"],
+      ["Gate", "A failed threshold makes k6 exit with an error,\nso the pipeline turns red"],
+      ["Report", "Keep the summary as a build artifact"],
+    ],
+    band: ["Start small", "Begin with <b>one critical endpoint</b> and a threshold you already meet. Tighten it once the team trusts the numbers. <b>p95</b> tells you more than the average."],
+  },
+  strategy: {
+    title: "Test strategy<br>on one page",
+    sub: "What I write before the first test case",
+    kind: "checklist",
+    items: [
+      ["Scope and risks", "What can hurt users or revenue most"],
+      ["Test pyramid", "Many unit and API tests, fewer UI tests"],
+      ["Environments and test data", "Who owns them, how they reset"],
+      ["Entry and exit criteria", "When testing starts, when it's done"],
+      ["Automation in CI", "Smoke on every PR, full regression nightly"],
+      ["Release sign-off", "Open bugs by severity, known risks, go/no-go"],
+    ],
+    band: ["Metrics that matter", "<b>Escaped defects</b>, <b>flaky test rate</b> and <b>time to feedback</b>. Test count alone says very little about quality."],
+  },
+};
+
+const q = new URLSearchParams(location.search), key = q.get("card") || "locators", t = +(q.get("t") ?? 99999);
+const c = CARDS[key];
+const START = 300, GAP = 420, DUR = 520;
+const prog = (i) => Math.max(0, Math.min(1, (t - START - i * GAP) / DUR));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+let main = "";
+c.items.forEach((it, i) => {
+  const p = ease(prog(i)), a = Math.min(1, prog(i) * 1.6), next = ease(prog(i + 1));
+  if (c.kind === "steps") {
+    const cls = p >= 1 ? "done" : p > 0 ? "on" : "";
+    const status = p >= 1 ? "done ✓" : p > 0 ? "running" : "waiting";
+    main += `<div class="step ${cls} reveal" style="--a:${a};--p2:${next}"><div class="num">${i + 1}</div><div><div class="st-title">${it[0]}</div><div class="st-mono mono">${esc(it[1])}</div></div><div class="status">${status}</div></div>`;
+  } else if (c.kind === "compare") {
+    main += `<div class="reveal" style="--a:${a}"><div class="pair bad" style="border:0;padding-bottom:4px"><div class="badge">✕</div><div class="mono">${esc(it[0])}</div></div>
+      <div class="pair good" style="padding-top:4px;opacity:${0.25 + 0.75 * p}"><div class="badge">✓</div><div class="mono">${esc(it[1])}</div><div class="why">${it[2]}</div></div></div>`;
+  } else if (c.kind === "checklist") {
+    main += `<div class="check ${p >= 0.5 ? "ticked" : ""} reveal" style="--a:${a};--p:${p}"><div class="box"><svg viewBox="0 0 26 26"><path d="M5 13.5l5.5 5.5L21 7.5"/></svg></div><div class="txt">${it[0]}<small>${it[1]}</small></div></div>`;
+  } else if (c.kind === "bars") {
+    main += `<div class="bar-row reveal" style="--a:${a};--p:${p}"><div class="lbl">${it[0]}</div><div class="track"><div class="fill"></div></div><div class="desc">${it[1]}</div></div>`;
+  }
+});
+document.getElementById("card").innerHTML = `
+  <header><h1>${c.title}</h1><p class="sub">${c.sub}</p></header>
+  <main>${main}</main>
+  <section class="band"><h2>${c.band[0]}</h2><p>${c.band[1]}</p></section>
+  <footer><div class="av"></div><div><h3>Follow me for more</h3><p>QA and test automation tips</p></div></footer>`;
+window.TOTAL = START + c.items.length * GAP + DUR;
+</script></body></html>

@@ -78,6 +78,24 @@ window.CONFIG = {
     { name: "KUSHAL ViP MAC", emoji: "💻", desc: "This site: a macOS-style desktop portfolio that runs in the browser, with apps, games and live Kathmandu weather.", tags: ["HTML", "CSS", "JavaScript"], url: "https://github.com/kushal410/MAC-OS-WEB" },
   ],
 
+  // QA Automation folder: shareable GIF posts with ready-to-paste LinkedIn text
+  qaPosts: [
+    { title: "One push, four shards, one report", tag: "Playwright \u00b7 GitHub Actions", file: "assets/qa/playwright-sharding.gif", thumb: "assets/qa/thumbs/playwright-sharding.jpg",
+      caption: "One push, four shards, one report.\n\nThis is how a Playwright suite runs on GitHub Actions: install once, split the tests across four shards, then merge the blob reports into a single HTML report before shipping.\n\nIf you recently upgraded Playwright, double-check your sharding and reporter setup.\n\n#Playwright #TestAutomation #GitHubActions #QA" },
+    { title: "Locators that don't flake", tag: "Playwright", file: "assets/qa/playwright-locators.gif", thumb: "assets/qa/thumbs/playwright-locators.jpg",
+      caption: "Most flaky UI tests I see come down to locators and fixed sleeps.\n\nFour swaps that made my Playwright suites calmer:\n- getByRole instead of nth-child chains\n- getByLabel instead of long XPath\n- a web-first expect instead of waitForTimeout\n- getByTestId when class names are generated\n\nWhich one do you still see in code reviews?\n\n#Playwright #QA #TestAutomation #SoftwareTesting" },
+    { title: "API test checklist", tag: "Postman \u00b7 Newman", file: "assets/qa/api-test-checklist.gif", thumb: "assets/qa/thumbs/api-test-checklist.jpg",
+      caption: "My checklist before I sign off an API endpoint:\n- Status codes for success and failure\n- Response contract: schema, required fields, types\n- Auth: missing token, expired token, wrong role\n- Negative and boundary input\n- Pagination and sorting\n- A SQL cross-check that the data really landed\n\nThen it all runs in CI with Newman and a JUnit report, so regressions show up on the pull request.\n\n#APITesting #Postman #Newman #QA" },
+    { title: "Bug reports devs fix fast", tag: "Defect reporting", file: "assets/qa/bug-reports.gif", thumb: "assets/qa/thumbs/bug-reports.jpg",
+      caption: "A good bug report saves a full round of back-and-forth.\n\nTitle with what broke and where, the exact environment, numbered steps, expected vs actual, and evidence like a screen recording or HAR file.\n\nAdd severity, priority and how often it happens, and developers can start fixing instead of asking.\n\n#QA #BugReporting #SoftwareTesting" },
+    { title: "Testing an AI chatbot", tag: "AI / LLM testing", file: "assets/qa/testing-ai-chatbots.gif", thumb: "assets/qa/thumbs/testing-ai-chatbots.jpg",
+      caption: "Testing an AI chatbot is not the same as testing a form.\n\nFor RAG and agentic assistants I check:\n- Grounding in the retrieved documents\n- Retrieval quality\n- Saying \"I don't know\" instead of guessing\n- Guardrails against prompt injection\n- Consistency across runs\n- A golden Q&A set that re-runs on every prompt or model change\n\n#AITesting #LLM #RAG #QA" },
+    { title: "Load test that can fail the build", tag: "k6 \u00b7 CI/CD", file: "assets/qa/k6-load-test-ci.gif", thumb: "assets/qa/thumbs/k6-load-test-ci.jpg",
+      caption: "Performance testing works best when it can fail the build.\n\nWith k6 you set a threshold like p95 under 500 ms, run it in CI, and a breached threshold turns the pipeline red.\n\nStart with one critical endpoint and a target you already meet, then tighten it once the team trusts the numbers.\n\n#k6 #PerformanceTesting #LoadTesting #CICD" },
+    { title: "Test strategy on one page", tag: "Senior QA", file: "assets/qa/test-strategy-one-page.gif", thumb: "assets/qa/thumbs/test-strategy-one-page.jpg",
+      caption: "Before writing the first test case, I put the test strategy on one page:\n- Scope and risks\n- The test pyramid\n- Environments and test data\n- Entry and exit criteria\n- What runs in CI\n- How release sign-off works\n\nThen I track escaped defects, flaky rate and time to feedback, not test count.\n\n#TestStrategy #QA #QualityEngineering" },
+  ],
+
   socials: [ // your profile links
     { label: "GitHub", brand: "github", icon: "🐙", url: "https://github.com/kushal410" },
     { label: "LinkedIn", brand: "linkedin", icon: "💼", url: "https://www.linkedin.com/in/kushal-niraula-368594287/" },

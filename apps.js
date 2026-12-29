@@ -73,6 +73,7 @@ const APPS = {
       const items = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume"]];
       body.innerHTML = `<div class="split"><div class="sidebar"><h6>Favourites</h6>
         ${items.map(([k, i, l]) => `<button class="side-item" data-k="${k}">${i} ${l}</button>`).join("")}
+        <button class="side-item" data-open="qa">🧪 QA Automation</button>
         <h6>Locations</h6><button class="side-item" data-open="safari">🌐 Internet</button><button class="side-item" data-open="trash">🗑️ Trash</button>
         </div><div class="content"></div></div>`;
       const content = body.querySelector(".content");
@@ -680,6 +681,57 @@ const APPS = {
     },
   },
 
+  qa: {
+    name: "QA Automation", icon: "📁", bg: "linear-gradient(180deg,#7fd1ff,#3b9cf5)", w: 960, h: 600, fitContent: true,
+    render(body) {
+      const posts = C.qaPosts || [];
+      body.innerHTML = `<div class="qa-folder">
+        <div class="qa-head"><div><h1>QA Automation</h1><p class="muted">${posts.length} posts · Playwright, API, AI and test strategy tips to share</p></div></div>
+        <div class="qa-grid">${posts.map((p, i) => `
+          <button class="qa-item" data-i="${i}" title="${esc(p.title)}">
+            <span class="qa-thumb"><img src="${esc(p.thumb)}" alt="" loading="lazy"><span class="qa-gif">GIF</span></span>
+            <span class="qa-name">${esc(p.file.split("/").pop())}</span><span class="qa-tag muted">${esc(p.tag)}</span>
+          </button>`).join("")}</div></div>
+        <div class="qa-look hidden" role="dialog" aria-label="Preview">
+          <div class="qa-look-media"><button class="qa-nav prev" aria-label="Previous">‹</button><img alt=""><button class="qa-nav next" aria-label="Next">›</button></div>
+          <div class="qa-look-side">
+            <div class="qa-look-top"><b class="qa-look-title"></b><button class="qa-close" aria-label="Close">✕</button></div>
+            <span class="qa-tag muted qa-look-tag"></span>
+            <label class="muted qa-cap-label">Post text</label>
+            <textarea class="qa-cap" readonly></textarea>
+            <div class="qa-actions"><a class="btn qa-dl" download>Download GIF</a><button class="btn ghost qa-copy">Copy post text</button></div>
+          </div></div>`;
+      const look = body.querySelector(".qa-look"), img = look.querySelector(".qa-look-media img"), cap = look.querySelector(".qa-cap");
+      let cur = 0;
+      const open = (i) => {
+        cur = (i + posts.length) % posts.length; const p = posts[cur];
+        img.src = p.file; img.alt = p.title;
+        look.querySelector(".qa-look-title").textContent = p.title;
+        look.querySelector(".qa-look-tag").textContent = p.tag;
+        cap.value = p.caption;
+        const dl = look.querySelector(".qa-dl"); dl.href = p.file; dl.setAttribute("download", p.file.split("/").pop());
+        look.querySelector(".qa-copy").textContent = "Copy post text";
+        look.classList.remove("hidden");
+        look.focus();
+      };
+      const close = () => look.classList.add("hidden");
+      body.querySelectorAll(".qa-item").forEach((b) => (b.onclick = () => open(+b.dataset.i)));
+      look.querySelector(".prev").onclick = () => open(cur - 1);
+      look.querySelector(".next").onclick = () => open(cur + 1);
+      look.querySelector(".qa-close").onclick = close;
+      look.querySelector(".qa-copy").onclick = async (e) => {
+        try { await navigator.clipboard.writeText(cap.value); } catch { cap.select(); document.execCommand("copy"); }
+        e.target.textContent = "Copied ✓";
+      };
+      look.tabIndex = -1;
+      look.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { e.stopPropagation(); close(); }
+        if (e.key === "ArrowLeft" && e.target !== cap) open(cur - 1);
+        if (e.key === "ArrowRight" && e.target !== cap) open(cur + 1);
+      });
+    },
+  },
+
   settings: {
     name: "System Settings", icon: "⚙️", bg: "linear-gradient(180deg,#a0a4ab,#5d6168)", w: 640, h: 500,
     render(body) {
@@ -709,4 +761,4 @@ const APPS = {
 for (const id in APPS) APPS[id].svg = ICONS[id];
 
 const DOCK = ["finder", "about", "projects", "safari", "mail", "notes", "terminal", "photos", "music", "weather", "calculator", "snake", "kite", "yatra", "settings", "|", "trash"];
-const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["snake", "🐍", "Snake"], ["kite", "🪁", "Kite Rush"], ["yatra", "🏍️", "Yatra"]];
+const DESKTOP_ICONS = [["about", "👤", "About Me"], ["projects", "📁", "Projects"], ["resume", "📄", "Resume.pdf"], ["terminal", "⌨️", "Terminal"], ["snake", "🐍", "Snake"], ["kite", "🪁", "Kite Rush"], ["yatra", "🏍️", "Yatra"], ["qa", "📁", "QA Automation"]];

@@ -21,6 +21,13 @@ const ICONS = {
      <path d="M10 40 Q10 35 15 35 L85 35 Q90 35 90 40 L90 78 Q90 84 84 84 L16 84 Q10 84 10 78Z" fill="url(#prB)"/>
      <path d="M10 40 Q10 35 15 35 L85 35 Q90 35 90 40" stroke="#c8e9ff" stroke-width="1.5" fill="none"/>`),
 
+  // Folder with a check badge, for the QA Automation posts
+  qa: svg(lg("qaA", "#6cc0ff", "#3a9cf2") + lg("qaB", "#9bd6ff", "#5db4f8"),
+    `<path d="M10 28 Q10 22 16 22 L38 22 Q42 22 44 26 L46 30 L84 30 Q90 30 90 36 L90 78 Q90 84 84 84 L16 84 Q10 84 10 78Z" fill="url(#qaA)"/>
+     <path d="M10 40 Q10 35 15 35 L85 35 Q90 35 90 40 L90 78 Q90 84 84 84 L16 84 Q10 84 10 78Z" fill="url(#qaB)"/>
+     <path d="M10 40 Q10 35 15 35 L85 35 Q90 35 90 40" stroke="#c8e9ff" stroke-width="1.5" fill="none"/>
+     <path d="M39 59 l8 8 l15 -16" stroke="#2f7fd6" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`),
+
   resume: svg(lg("reA", "#ffffff", "#e9edf2"),
     `<path d="M22 10 L64 10 L82 28 L82 88 Q82 92 78 92 L22 92 Q18 92 18 88 L18 14 Q18 10 22 10Z" fill="url(#reA)" stroke="#c9ced6"/>
      <path d="M64 10 L64 24 Q64 28 68 28 L82 28Z" fill="#d6dbe2"/>
