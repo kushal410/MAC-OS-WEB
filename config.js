@@ -5,6 +5,7 @@
 window.CONFIG = {
   name: "KUSHAL ViP MAC",
   fullName: "Kushal Niraula",
+  honorific: "Er.", // shown before the name in headings (Er. = Engineer)
   role: "Senior Quality Assurance Engineer",
   tagline: "Currently Senior Quality Assurance Engineer at Palm Mind. I break it so your users don't.",
   location: "Kathmandu, Nepal",

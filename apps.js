@@ -2,6 +2,7 @@
 const C = window.CONFIG;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const initials = () => C.fullName.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const displayName = () => [C.honorific, C.fullName].filter(Boolean).join(" ");
 const avatarHTML = () => (C.avatar ? `<img src="${esc(C.avatar)}" alt="${esc(C.fullName)}">` : initials());
 const store = {
   get(k, d) { try { const v = localStorage.getItem("kvm:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -29,7 +30,7 @@ const Sections = {
     <div class="about-hero">
       <div class="avatar">${avatarHTML()}</div>
       <div>
-        <h1>${esc(C.fullName)}</h1>
+        <h1>${esc(displayName())}</h1>
         <div class="muted">${esc(C.role)} · 📍 ${esc(C.location)}</div>
         <div style="margin-top:6px">${esc(C.tagline)}</div>
       </div>
@@ -52,7 +53,7 @@ const Sections = {
 
   resume: () => `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-      <div><h1>${esc(C.fullName)}</h1><div class="muted">${esc(C.role)} · ${esc(C.location)}</div><div class="muted" style="font-size:13px">${esc(C.email)}${C.phone ? " · " + esc(C.phone) : ""}</div></div>
+      <div><h1>${esc(displayName())}</h1><div class="muted">${esc(C.role)} · ${esc(C.location)}</div><div class="muted" style="font-size:13px">${esc(C.email)}${C.phone ? " · " + esc(C.phone) : ""}</div></div>
       ${C.resumeUrl ? `<a class="btn" href="${esc(C.resumeUrl)}" target="_blank" rel="noopener">⬇ Download PDF</a>` : ""}
     </div>
     <h2>Experience</h2>
@@ -106,7 +107,7 @@ const APPS = {
       const cmds = {
         help: () => "Commands: about, skills, projects, experience, contact, socials, whoami, date, weather, open <app>, neofetch, echo, clear, exit",
         about: () => C.about.join("\n"),
-        whoami: () => `${C.fullName} — ${C.role}`,
+        whoami: () => `${displayName()}, ${C.role}`,
         skills: () => C.skills.map((s) => "• " + s).join("\n"),
         projects: () => C.projects.map((p) => `• ${p.name} — ${p.desc}`).join("\n"),
         experience: () => C.experience.map((e) => `• ${e.title} @ ${e.org} (${e.period})`).join("\n"),
@@ -744,7 +745,7 @@ const APPS = {
           <div class="wall-picker">${[0, 1, 2, 3].map((n) => `<button class="wall-${n} ${n === wi ? "active" : ""}" data-w="${n}" title="${["Himalayan Sunset", "Everest Day", "Kathmandu Night", "Nepal Crimson"][n]}"></button>`).join("")}</div>
           <h2>About this Mac</h2>
           <div class="card" style="display:flex;gap:16px;align-items:center"><div class="app-icon" style="width:64px;height:64px;background:#111;color:#fff;font-weight:800">K</div>
-          <div><b>${esc(C.name)}</b><div class="muted" style="font-size:12px">Web Edition · Version 1.0<br>Region: ${esc(C.location)} (NPT, UTC+5:45)<br>Owner: ${esc(C.fullName)}</div></div></div></div>`;
+          <div><b>${esc(C.name)}</b><div class="muted" style="font-size:12px">Web Edition · Version 1.0<br>Region: ${esc(C.location)} (NPT, UTC+5:45)<br>Owner: ${esc(displayName())}</div></div></div></div>`;
         body.querySelector('[data-a="dark"]').onclick = () => { OS.toggleDark(); draw(); };
         body.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { OS.setWallpaper(+b.dataset.w); draw(); }));
       };
